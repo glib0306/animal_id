@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ABIS User Guide</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover h1 { font-size: 30pt; margin-bottom: 6pt; }
+  .cover .sub { font-size: 14pt; color: #333; }
+  .cover .ver { margin-top: 40mm; font-size: 11pt; color: #444; line-height: 1.7; }
+  figure img.shot { width: 100%; }
+  figure img.phone { width: 52mm; margin: 0 3mm; }
+  .steps li { margin-bottom: 5pt; }
+  kbd { font-family: Calibri, sans-serif; font-size: 10pt; border: 1px solid #aab; border-radius: 3px; padding: 0 4px; background: #f5f6f9; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>ABIS User Guide</h1>
+  <div class="sub">Animal Biometric Identification System<br>Desktop application for Windows and Android field app</div>
+  <div class="ver">Version 1.0 · <!--DATE--><br>For farm managers, registration operators, AI model administrators and system administrators</div>
+</section>
+
+<section class="chapter front">
+<h2>Contents</h2>
+<!--TOC-->
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>1 About ABIS</h1>
+<div class="tip">The desktop screenshots in this guide show the ABIS sample database: made-up animals, sightings and identification counts, with freely licensed Wikimedia Commons photos enrolled for some animals. They show what the screens look like and are not results from a real farm.</div>
+<p>ABIS identifies individual farm animals from photographs. You register an animal once, take a few reference photos of it, and from then on a new photo of that animal can be matched back to its record. ABIS handles 13 species: cattle, buffalo, sheep, goats, pigs, horses, donkeys, camels, chickens, ducks, geese, turkeys and rabbits.</p>
+<p>Everything runs on your own computer and your farm's local network. ABIS never needs the internet, and it should never be connected to it. Photos and records stay on the ABIS computer until you export them or make a backup.</p>
+
+<h2>1.1 How ABIS decides</h2>
+<p>For every animal in a photo, ABIS computes a similarity score between 0 and 1 against each registered animal of the same species. The score is not a probability and not an accuracy figure. It only says how alike two photos look to the model. ABIS turns the score into one of four results:</p>
+<table>
+<tr><th>Result</th><th>Meaning</th><th>What you do</th></tr>
+<tr><td><b>Identified</b> (confirmed)</td><td>The best match is above the accept level (0.92 by default) and clearly ahead of the next animal</td><td>Nothing required. A sighting is recorded. Mark it Correct or Wrong if you checked it.</td></tr>
+<tr><td><b>Possible match</b> (uncertain)</td><td>The score is in the review band (0.82 to 0.92), or two animals are too close to call</td><td>Check the animal, for example its ear tag, and press Correct or Wrong. Nothing is recorded until you do.</td></tr>
+<tr><td><b>Unknown animal</b></td><td>No registered animal is close enough</td><td>ABIS creates or updates a temporary record. Resolve it under Unknown Animals.</td></tr>
+<tr><td><b>Photo not usable</b></td><td>Too blurred, too dark or too bright, too small, or no animal found</td><td>Take the photo again.</td></tr>
+</table>
+<div class="note"><b>Important.</b> The AI model installed with ABIS is a general-purpose baseline. It was not trained to tell individual animals apart, so expect many "Possible match" results and some wrong suggestions. ABIS is built so that doubtful results go to a person. Always confirm identity with the ear tag or RFID before you act on a treatment, sale or breeding record.</div>
+
+<h2>1.2 Parts of the system</h2>
+<p>The <b>desktop application</b> (ABIS.exe) runs on the farm office computer. It starts the ABIS server and the AI engine for you. The <b>Android app</b> is for work in the barn or the field and connects to the office computer over the farm Wi-Fi. Other farm software, such as an ERP or a Livestock IIMS, can connect through the ERP Integration screen.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>2 Getting started</h1>
+
+<h2>2.1 Requirements</h2>
+<ul>
+  <li>Windows 7 SP1 or later, 64-bit, with at least 8 GB of RAM. ABIS uses the processor; no graphics card is needed.</li>
+  <li>About 2 GB of free disk space, plus room for photos and backups.</li>
+  <li>For the field app: an Android phone with Android 6.0 or later, on the same local network as the office computer.</li>
+  <li>Optional: a USB camera for identification and enrollment at the desk.</li>
+</ul>
+
+<h2>2.2 Starting ABIS</h2>
+<ol class="steps">
+  <li>Double-click <b>ABIS.exe</b>. If it is not in the ABIS folder, put a file named <code>abis-root.txt</code> next to it that contains the path of the ABIS folder.</li>
+  <li>A loading screen appears while ABIS starts the AI engine and the server. The first start can take a minute while the AI models load.</li>
+  <li>The sign-in screen opens. On the very first start, ABIS creates an administrator account and shows its temporary password in a dialog. Write it down.</li>
+</ol>
+<p>Closing the ABIS window stops the server and the AI engine. Only one copy of ABIS runs at a time; starting it again brings the open window to the front.</p>
+
+<h2>2.3 Signing in</h2>
+<figure><img class="shot" src="img/login.png" alt=""><figcaption>Figure 2.1. The sign-in screen</figcaption></figure>
+<p>Enter your username and password. If an administrator gave you a temporary password, ABIS asks you to choose a new one before you continue. Passwords need at least 10 characters. After five wrong passwords the account is locked for 15 minutes, and a session ends after 12 hours.</p>
+
+<h2>2.4 The main window</h2>
+<p>The menu on the left lists the screens you are allowed to use; your role decides which ones appear. The header shows the screen title, the state of the AI engine and the local time. The box at the bottom of the menu shows that ABIS is working in offline mode on the local network.</p>
+
+<table>
+<caption>Table 2.1. Roles and what they can do</caption>
+<tr><th>Role</th><th>Can do</th></tr>
+<tr><td>Administrator</td><td>Everything, including users, backups, integration and settings</td></tr>
+<tr><td>Farm manager</td><td>Register, enroll, identify, verify results, manage cameras and breeds, read reports and the audit log</td></tr>
+<tr><td>Animal registration operator</td><td>Register animals, enroll photos, run identification</td></tr>
+<tr><td>AI model administrator</td><td>Manage AI models and species thresholds, run identification, read reports</td></tr>
+<tr><td>Read-only user</td><td>View animals and reports</td></tr>
+</table>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>3 Daily work</h1>
+
+<h2>3.1 Dashboard</h2>
+<figure><img class="shot" src="img/dashboard.png" alt=""><figcaption>Figure 3.1. Dashboard</figcaption></figure>
+<p>The dashboard shows how many animals are registered and enrolled, today's identifications by result, open unknown animals, active cameras and the latest results. Accuracy appears only when people have checked results with Correct or Wrong. Until then it reads "not measured", because ABIS does not guess its own accuracy.</p>
+
+<h2>3.2 Registering an animal</h2>
+<ol class="steps">
+  <li>Open <b>Register Animal</b>.</li>
+  <li>Choose the species, then the breed. If the breed is missing, a farm manager can type it in the box at the bottom and press <b>Add breed</b>.</li>
+  <li>Fill in what you know: name, sex, date of birth, colour, farm, owner, RFID and ear tag. Only the species is required.</li>
+  <li>Press <b>Register animal</b>. ABIS gives the animal an ABIS ID such as <code>CAT-2026-000123</code> and takes you straight to enrollment.</li>
+</ol>
+<p>The ABIS ID never changes, even if the ear tag or RFID is replaced later. RFID numbers and ear tags must be unique; ABIS refuses a second animal with the same number.</p>
+
+<h2>3.3 Enrolling reference photos</h2>
+<figure><img class="shot" src="img/enroll.png" alt=""><figcaption>Figure 3.2. Biometric Enrollment for one animal</figcaption></figure>
+<p>Enrollment gives ABIS the reference photos it compares new photos against. An animal is fully enrolled with at least 3 accepted photos.</p>
+<ol class="steps">
+  <li>Choose the <b>Biometric type</b>. ABIS suggests the best trait for the species, for example the muzzle for cattle and the face for sheep. Use <b>body</b> for a photo of the whole animal from the side.</li>
+  <li>Choose the <b>View</b>: front, left, right, or region for a close-up.</li>
+  <li>Upload photos with the file button, or press <b>Start camera</b> and then <b>Capture and enroll</b>.</li>
+</ol>
+<p>ABIS checks every photo and tells you why it rejected one:</p>
+<table>
+<tr><th>Message</th><th>Fix</th></tr>
+<tr><td>Image too blurry / too dark / too bright / too small</td><td>Hold the camera still, use daylight or more light, move closer</td></tr>
+<tr><td>No animal detected</td><td>Get the whole animal in the frame, with less clutter around it</td></tr>
+<tr><td>Several animals detected</td><td>Photograph one animal at a time</td></tr>
+<tr><td>Near-duplicate of an enrolled photo</td><td>Change the angle; identical photos add nothing</td></tr>
+<tr><td>Possible duplicate of another animal</td><td>Check that this is not an animal already registered under another ID. A supervisor can override.</td></tr>
+</table>
+<div class="tip"><b>Tips for good photos.</b> Photograph close-up traits (muzzle, face, ear) so they fill the frame. For body photos, stand side-on so the whole animal is visible. Take photos on different days and in different light; varied references match better than three photos taken in one second.</div>
+
+<h2>3.4 Identifying animals</h2>
+<figure><img class="shot" src="img/identify.png" alt=""><figcaption>Figure 3.3. Live Identification with a result. The query is an edited (cropped, brighter) copy of the enrolled photo of CAT-2025-000001, an easy case; a new photo of the animal would usually score lower.</figcaption></figure>
+<ol class="steps">
+  <li>Open <b>Live Identification</b>.</li>
+  <li>Choose the species if you know it. This keeps ABIS from comparing a goat with sheep, for example.</li>
+  <li>Upload a photo, or press <b>Start camera</b> and <b>Identify frame</b>.</li>
+</ol>
+<p>The result card shows the reference photo of the best match, its similarity, the score of the next-best animal and the accept level. Below it, <b>Closest matches</b> lists the other candidates. If you can check the animal, press <b>✓ Correct</b>, or type the right ABIS ID and press <b>Wrong</b>. Leave the box empty and press Wrong if it is an animal that is not registered yet. These checks are what ABIS uses to measure its accuracy in Reports.</p>
+
+<h2>3.5 Unknown animals</h2>
+<figure><img class="shot" src="img/unknowns.png" alt=""><figcaption>Figure 3.4. Unknown Animals</figcaption></figure>
+<p>When ABIS cannot match an animal it creates a temporary record with an ID such as <code>UNK-20261218-0003</code>. If the same unknown animal is photographed again, ABIS adds a sighting to that record instead of creating a new one. For each open record you can:</p>
+<ul>
+  <li><b>New animal</b>: register it. ABIS creates a new animal and keeps the photos. Add enrollment photos afterwards.</li>
+  <li><b>Link to existing</b>: it was a registered animal that ABIS failed to recognise. Enter its ABIS ID.</li>
+  <li><b>Dismiss</b>: a mistake, for example a photo of a dog.</li>
+</ul>
+<p>Unknown records are never merged into the registry automatically.</p>
+
+<h2>3.6 Animal Registry and profiles</h2>
+<figure><img class="shot" src="img/registry.png" alt=""><figcaption>Figure 3.5. Animal Registry with the profile panel</figcaption></figure>
+<p>The registry lists every animal with its photo, ABIS ID, tags, species, breed, sex, age, farm and enrollment state. Search by ID, name, RFID or ear tag, and filter by species, farm or status. Switch between <b>Table</b> and <b>Cards</b> at the top right. Clicking a row shows a short profile on the right; double-clicking opens the full profile, where you can edit details, change the status to sold or deceased, and see the sighting history.</p>
+
+<h2>3.7 Tracking</h2>
+<p><b>Animal Tracking</b> lists every sighting: confirmed identifications from photos and cameras, plus sightings entered by hand from the Android app. Filter by animal, camera or date to see where an animal was and when.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>4 Cameras, models and reports</h1>
+
+<h2>4.1 Cameras and devices</h2>
+<figure><img class="shot" src="img/cameras.png" alt=""><figcaption>Figure 4.1. Camera &amp; Devices</figcaption></figure>
+<p>A USB camera plugged into the ABIS computer appears under <b>This computer</b> and can be used straight away on the identification and enrollment screens. IP, RTSP and ONVIF cameras on the farm network are added with <b>Add camera</b>: give a name, location and the camera's local address. Use addresses on your farm network only. Each camera keeps its own sighting count, and its location is stored with every sighting.</p>
+
+<h2>4.2 AI models</h2>
+<p><b>AI Model Management</b> lists the installed detector and embedding models with their versions and checksums, the reference data enrolled per species, and the state of the AI engine. An AI model administrator can activate another model version. Photos enrolled with one model version are matched only against that version, so after a model change every animal needs to be enrolled again with the new model. The old reference data is kept.</p>
+
+<h2>4.3 Reports</h2>
+<figure><img class="shot" src="img/reports.png" alt=""><figcaption>Figure 4.2. Reports &amp; Analytics</figcaption></figure>
+<p>Choose a period and press <b>Update report</b>. The report shows identifications over time, results by type, animals by species, the most often seen animals and recent records. Recognition figures (false acceptance rate, false rejection rate, Rank-1 and unknown rejection) are calculated only from results that people checked. With few checked results these numbers are not reliable; the report shows how many checks each figure is based on. Use <b>Export CSV</b> for spreadsheets and <b>Print / PDF</b> for a printed report.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>5 Android field app</h1>
+<figure>
+  <img class="phone" src="img/android-dashboard.png" alt="">
+  <img class="phone" src="img/android-registry.png" alt="">
+  <figcaption>Figure 5.1. Home screen and registry on Android (small test database)</figcaption>
+</figure>
+
+<h2>5.1 Connecting</h2>
+<p>The office computer must accept connections from the farm network. An administrator sets this up once (see Section 6.4). On the phone, enter the server address shown by the administrator, for example <code>http://192.168.1.10:8420</code>, then your username and password. The phone must be on the farm Wi-Fi.</p>
+
+<h2>5.2 Working in the field</h2>
+<p>The app has the same main tasks as the desktop: the registry with photo cards and profiles, <b>Register</b> with a photo checklist (front, left, right and a close-up), <b>Identify</b> from the camera or the phone's gallery, sightings and reports. Registration walks you through the photos one by one and shows the quality result for each.</p>
+
+<figure>
+  <img class="phone" src="img/android-identify.png" alt="">
+  <img class="phone" src="img/android-sync.png" alt="">
+  <figcaption>Figure 5.2. An identification result and the synchronisation queue on Android (small test database)</figcaption>
+</figure>
+
+<h2>5.3 Working without a connection</h2>
+<p>When the phone loses the farm network, the registry stays readable from the phone's own copy. New registrations, identification photos and sightings go into a queue, and the banner at the top shows how many items are waiting. When the connection returns the app sends the queue by itself, or you can press <b>Sync now</b>. A queued item is never sent twice, so you cannot create duplicate animals by retrying.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>6 Administration</h1>
+
+<h2>6.1 Users</h2>
+<p>In <b>User Management</b>, an administrator creates accounts with a role and a temporary password, changes roles, resets passwords and disables accounts. Disable accounts of people who leave instead of sharing passwords; every action in ABIS is recorded under the account that made it.</p>
+
+<h2>6.2 Backup and restore</h2>
+<figure><img class="shot" src="img/backup.png" alt=""><figcaption>Figure 6.1. Backup &amp; Restore</figcaption></figure>
+<p>Press <b>Create full backup</b>. A backup holds the database, all photos and the model list, with a checksum for every file, and ABIS checks it right after writing it. You can enter another target folder, such as a USB drive. Make a backup at least once a week and keep a copy away from the office computer.</p>
+<p>To restore, close ABIS, open a command prompt in the <code>server</code> folder and run:</p>
+<pre>node src/tools/restore.js E:\ABIS-backups\abis-backup-2026-12-18T10-00-00</pre>
+<p>The restore checks the backup first and moves the current data aside before copying, so nothing is lost if it fails.</p>
+
+<h2>6.3 ERP integration</h2>
+<p>The <b>ERP Integration</b> screen connects ABIS to other farm software on the same network. Create an API key for each system, with only the permissions it needs; the key is shown once. Webhooks send ABIS changes (new animals, identifications, sightings) to the other system. The file exchange folder imports and exports CSV or JSON files for systems that cannot use an API. The Livestock IIMS connector synchronises animals by RFID and can use an ABIS photo match as a check next to the tag reading.</p>
+
+<h2>6.4 System settings and network</h2>
+<p><b>System Settings</b> shows the installation, security, devices, database and backup state, and the decision thresholds per species. An AI model administrator can raise the accept level to make ABIS stricter, at the cost of more "Possible match" results. Do not lower it without checked results that show it is safe.</p>
+<p>By default ABIS listens only on the office computer itself (127.0.0.1). For the Android app, an administrator starts the server with <code>ABIS_HOST</code> set to the computer's farm-network address, and allows port 8420 in the Windows firewall for the private network only.</p>
+<div class="note"><b>Never connect ABIS to the internet.</b> Do not forward port 8420 on the farm router, and do not put the ABIS computer on a public network.</div>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>7 Troubleshooting</h1>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>The loading screen stays on, or says a service failed</td><td>Look in <code>data\logs</code> in the ABIS folder for <code>ai-engine-console.log</code> and <code>server-console.log</code>. Another program may be using port 8420 or 5055.</td></tr>
+<tr><td>"AI engine offline" in the header</td><td>Close and restart ABIS. Identification and enrollment need the AI engine; the registry and reports still work without it.</td></tr>
+<tr><td>Forgotten password</td><td>Ask an administrator to reset it. If the only administrator is locked out, wait 15 minutes, or ask your system supplier.</td></tr>
+<tr><td>Many "Possible match" results</td><td>Expected with the baseline model. Enroll more photos per animal from different angles and days, choose the species before identifying, and check results with Correct or Wrong.</td></tr>
+<tr><td>Phone cannot connect</td><td>Check that the phone is on the farm Wi-Fi, the address and port are right, the server listens on the network address and the firewall allows port 8420.</td></tr>
+<tr><td>Items stuck in the phone's queue</td><td>Open the queue screen to see the error for each item, fix it (for example a duplicate RFID) and press Sync now.</td></tr>
+</table>
+
+<h2>Glossary</h2>
+<table>
+<tr><td><b>ABIS ID</b></td><td>The permanent ID ABIS gives each animal</td></tr>
+<tr><td><b>Enrollment</b></td><td>Storing reference photos of an animal for matching</td></tr>
+<tr><td><b>Biometric type</b></td><td>The body part used for matching: muzzle, face, ear, coat or body</td></tr>
+<tr><td><b>Similarity</b></td><td>A score from 0 to 1 for how alike two photos look to the model</td></tr>
+<tr><td><b>Accept level</b></td><td>The similarity above which a match can be confirmed automatically</td></tr>
+<tr><td><b>FAR / FRR</b></td><td>False acceptance rate (wrong animal accepted) and false rejection rate (right animal missed)</td></tr>
+</table>
+
+<h2>Photo credits</h2>
+<p class="small">Animal photos in the screenshots are from Wikimedia Commons: "Aberdeen Angus cow" by Richard Webb (CC BY-SA 2.0); "Cow standing on grass by Rashick Knap" by Andrew Diack (CC BY-SA 2.0); "Potintilla - Angus cow" (DPLA, public domain); "Murrah buffalo - 01" by Oleg Yunakov (CC BY-SA 4.0); "Holstein Cow Grazing 03" by Carolyn Parsons (CC BY-SA 4.0); "Jersey calf from Kerala 01" by Ganesh Mohan T (CC BY-SA 4.0). The query photo in Figure 3.3 is an edited version of the first. All sample photos with their authors and licences are listed in <code>database/SAMPLE_PHOTO_CREDITS.csv</code>.</p>
+</section>
+
+</body>
+</html>

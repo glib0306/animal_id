@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="18sp" android:textStyle="bold" android:visibility="gone" />
+        <!-- Step bar (mockup): filled in by RegisterActivity.updateSteps() from the real state of the form. -->
+        <LinearLayout android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="4dp" />
+
+        <LinearLayout android:id="@+id/form" style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="ⓘ  Animal information" />
+            <TextView style="@style/Label" android:text="Species *" />
+            <Spinner android:id="@+id/species" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/Label" android:text="Name" />
+            <EditText android:id="@+id/name" style="@style/Field" android:inputType="textCapWords" />
+            <TextView style="@style/Label" android:text="Sex" />
+            <Spinner android:id="@+id/sex" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <TextView style="@style/Label" android:text="Date of birth (YYYY-MM-DD)" />
+            <EditText android:id="@+id/dob" style="@style/Field" android:inputType="date" android:hint="2024-03-15" />
+            <TextView style="@style/Label" android:text="Colour" />
+            <EditText android:id="@+id/color" style="@style/Field" />
+            <TextView style="@style/Label" android:text="Ear tag (optional)" />
+            <EditText android:id="@+id/ear_tag" style="@style/Field" />
+            <TextView style="@style/Label" android:text="RFID (optional)" />
+            <EditText android:id="@+id/rfid" style="@style/Field" />
+            <TextView style="@style/Label" android:text="Owner" />
+            <EditText android:id="@+id/owner" style="@style/Field" android:inputType="textCapWords" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="◎  Biometric photos" />
+        <TextView android:id="@+id/photo_hint" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:textSize="12.5sp" android:textColor="@color/muted" />
+        <LinearLayout android:id="@+id/checklist" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical"
+                android:layout_marginRight="10dp">
+                <TextView style="@style/Label" android:text="Method" />
+                <Spinner android:id="@+id/btype" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/Label" android:text="View" />
+                <Spinner android:id="@+id/view" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+        <Button android:id="@+id/add_photo" style="@style/SecondaryButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="Take or choose photo" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:scrollbars="none">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/photos" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+                <LinearLayout android:id="@+id/add_tile" android:layout_width="104dp" android:layout_height="82dp"
+                    android:background="@drawable/dashed_tile" android:gravity="center" android:orientation="vertical"
+                    android:clickable="true" android:focusable="true" android:contentDescription="Add photo">
+                    <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_photo"
+                        android:tint="@color/accentLight" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ Add"
+                        android:textColor="@color/accentLight" android:textStyle="bold" android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </HorizontalScrollView>
+        </LinearLayout>
+
+        <Button android:id="@+id/save" style="@style/BigButton" android:layout_marginTop="16dp" android:text="Save" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+    </LinearLayout>
+</ScrollView>

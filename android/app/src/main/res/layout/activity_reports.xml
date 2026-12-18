@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reports & Analytics (mockup): headline figures, today's results, animals by species, recent activity.
+     All figures come from the ABIS server's dashboard as of the last sync; nothing is estimated on the phone. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingBottom="12dp">
+            <include layout="@layout/banner" android:layout_width="match_parent" android:layout_height="104dp" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+                android:layout_marginLeft="-4dp" android:layout_marginRight="-4dp">
+                <LinearLayout style="@style/KpiBox">
+                    <ImageView style="@style/KpiIcon" android:src="@drawable/ic_cow" android:tint="#5EEAD4" />
+                    <TextView android:id="@+id/k_animals" style="@style/KpiValue" />
+                    <TextView style="@style/KpiLabel" android:text="Total animals" />
+                </LinearLayout>
+                <LinearLayout style="@style/KpiBox">
+                    <ImageView style="@style/KpiIcon" android:src="@drawable/ic_scan" android:tint="#E8F6F0" />
+                    <TextView android:id="@+id/k_today" style="@style/KpiValue" />
+                    <TextView style="@style/KpiLabel" android:text="Today's IDs" />
+                </LinearLayout>
+                <LinearLayout style="@style/KpiBox" android:background="@drawable/card_ok">
+                    <ImageView style="@style/KpiIcon" android:src="@drawable/ic_photo" android:tint="#4FD468" />
+                    <TextView android:id="@+id/k_enrolled" style="@style/KpiValue" />
+                    <TextView style="@style/KpiLabel" android:text="Enrolled" />
+                </LinearLayout>
+                <LinearLayout style="@style/KpiBox" android:background="@drawable/card_warn">
+                    <ImageView style="@style/KpiIcon" android:src="@drawable/ic_unknown" android:tint="#FBB315" />
+                    <TextView android:id="@+id/k_unknown" style="@style/KpiValue" />
+                    <TextView style="@style/KpiLabel" android:text="Unknown" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+                <TextView style="@style/CardTitle" android:text="Today's identifications" />
+                <LinearLayout android:id="@+id/results" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+                <TextView style="@style/CardTitle" android:text="Animals by species" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+                    <org.abis.mobile.DonutView android:id="@+id/donut" android:layout_width="140dp" android:layout_height="140dp" />
+                    <LinearLayout android:id="@+id/legend" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginLeft="14dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+                <TextView style="@style/CardTitle" android:text="Recent activity" />
+                <LinearLayout android:id="@+id/activity" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/note" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:textSize="12sp" android:textColor="@color/muted" />
+        </LinearLayout>
+    </ScrollView>
+    <include layout="@layout/nav_bar" />
+</LinearLayout>

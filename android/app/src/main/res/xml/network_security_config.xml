@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ABIS server runs on the farm LAN over plain HTTP (no internet, no public CA).
+     Cleartext is allowed so the app can reach http://<server-ip>:8420. Use only on a closed farm network. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

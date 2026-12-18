@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen: the ABIS splash artwork with a real progress bar under it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/splash_bg">
+    <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:src="@drawable/splash_art" android:scaleType="centerCrop"
+        android:contentDescription="ABIS, Animal Biometric Identification System" />
+    <TextView android:id="@+id/splash_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:gravity="center" android:text="Initializing ABIS…"
+        android:textSize="17sp" android:textColor="#FFFFFF" />
+    <ProgressBar android:id="@+id/splash_bar" style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="230dp" android:layout_height="12dp" android:layout_gravity="center_horizontal"
+        android:layout_marginTop="14dp" android:layout_marginBottom="40dp"
+        android:max="1000" android:progressDrawable="@drawable/splash_progress" />
+</LinearLayout>

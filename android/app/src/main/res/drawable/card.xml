@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassy card from the mockups: slightly lighter at the top, thin green-teal border. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="16dp" />
+    <gradient android:angle="270" android:startColor="#10302A" android:endColor="#0A201B" />
+    <stroke android:width="1dp" android:color="#215848" />
+</shape>

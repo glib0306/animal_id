@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small glowing green action in the page header ("+ Add"). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+    <item><selector>
+        <item android:state_enabled="false"><shape><corners android:radius="22dp" /><solid android:color="#0C221D" /></shape></item>
+        <item><shape><corners android:radius="22dp" /><gradient android:angle="90" android:startColor="#0F7A3A" android:endColor="#22C55E" />
+            <stroke android:width="1.5dp" android:color="#5CF59A" /></shape></item>
+    </selector></item>
+</ripple>

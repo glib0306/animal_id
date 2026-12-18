@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Registry card (mockup "Animal Registry"): large photo, ID chip + status, name, sex / age / breed. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/card" android:padding="8dp">
+    <FrameLayout android:layout_width="118dp" android:layout_height="104dp">
+        <TextView android:id="@+id/badge" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:background="@drawable/species_badge"
+            android:textColor="#6EE7B7" android:textStyle="bold" android:textSize="16sp" />
+        <ImageView android:id="@+id/photo" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="centerCrop" android:background="@drawable/photo_frame" android:contentDescription="Animal photo" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_marginLeft="12dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView android:id="@+id/abis_id" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:background="@drawable/chip_ok" android:paddingLeft="9dp" android:paddingRight="9dp"
+                android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="12.5sp" android:textStyle="bold"
+                android:textColor="@color/ok" android:singleLine="true" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical" android:layout_marginTop="4dp">
+            <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:textSize="20sp" android:textStyle="bold" android:textColor="#FFFFFF"
+                android:singleLine="true" android:ellipsize="end" />
+            <TextView android:id="@+id/status" style="@style/Pill" android:layout_marginLeft="6dp" android:textSize="11.5sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:textSize="14sp" android:textColor="#CFE7DD" android:singleLine="true"
+            android:ellipsize="end" />
+        <TextView android:id="@+id/sub2" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="1dp" android:textSize="12.5sp" android:textColor="@color/muted" android:singleLine="true"
+            android:ellipsize="end" android:visibility="gone" />
+    </LinearLayout>
+    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_marginLeft="4dp"
+        android:src="@drawable/ic_chevron" android:tint="@color/ink" android:importantForAccessibility="no" />
+</LinearLayout>

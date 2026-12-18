@@ -1,0 +1,373 @@
+diff --git a/server/src/config.ts b/server/src/config.ts
+index cdee11c..7e38af7 100644
+--- a/server/src/config.ts
++++ b/server/src/config.ts
+@@ -30,7 +30,11 @@ export interface Config {
+   api: Record<WebApp, { port: number; url: string }>;
+   /** Shared secret for calls between the API servers (internal endpoints). */
+   internalKey: string | null;
++  /** Optional ABIS biometric identifier used by CPS recognition (null = not used). */
++  abis?: AbisConfig | null;
+ }
++/** ABIS (Animal Biometric Identification System) integration API: http://<abis>:8420, key with the 'identify' scope. */
++export interface AbisConfig { url: string; key: string; system: string; timeoutMs: number }
+ export type WebApp = 'server' | 'erp' | 'mes' | 'cps';
+ export const WEB_APPS: WebApp[] = ['server', 'erp', 'mes', 'cps'];
+ 
+@@ -41,6 +45,7 @@ export interface ConfigFile {
+   web?: Partial<Record<WebApp, { port?: number }>>;
+   api?: Partial<Record<WebApp, { port?: number; url?: string }>>;
+   internalKey?: string;
++  abis?: { url?: string; key?: string; system?: string; timeoutMs?: number };
+ }
+ 
+ const root = findRoot();
+@@ -93,7 +98,17 @@ const config: Config = {
+   forwarderIntervalMs: 5000,
+   web: { server: { port: webPort('server') }, erp: { port: webPort('erp') }, mes: { port: webPort('mes') }, cps: { port: webPort('cps') } },
+   api: { server: apiOf('server'), erp: apiOf('erp'), mes: apiOf('mes'), cps: apiOf('cps') },
+-  internalKey: env.IIMS_INTERNAL_KEY || f.internalKey || null
++  internalKey: env.IIMS_INTERNAL_KEY || f.internalKey || null,
++  abis: abisConfig()
+ };
+ 
++/** ABIS is used only when both its URL and an API key are set (IIMS_ABIS_URL / IIMS_ABIS_KEY or "abis" in the file). */
++function abisConfig(): AbisConfig | null {
++  const fa = f.abis || {};
++  const url = (env.IIMS_ABIS_URL || fa.url || '').replace(/\/+$/, '');
++  const key = env.IIMS_ABIS_KEY || fa.key || '';
++  if (!url || !key) return null;
++  return { url, key, system: env.IIMS_ABIS_SYSTEM || fa.system || 'iims', timeoutMs: Number(env.IIMS_ABIS_TIMEOUT_MS || fa.timeoutMs || 30000) };
++}
++
+ export default config;
+diff --git a/cps/api/recognition.ts b/cps/api/recognition.ts
+index 0397647..e972822 100644
+--- a/cps/api/recognition.ts
++++ b/cps/api/recognition.ts
+@@ -11,6 +11,11 @@
+ //   this version, so the BASELINE matcher compares an overall appearance descriptor (image.ts) with confirmed reference
+ //   images. It does not recognise individuals; its confidence is capped so it always needs a person.
+ // * Detection / species classification (FR-REC-001/002) need an installed vision model; without one the API says so.
++// * ABIS (optional, config "abis"): when configured, session photos are sent to the ABIS biometric identifier and its
++//   matches become candidates (source 'visual-model'). ABIS animals are linked to MES registration numbers by ABIS's
++//   external ids (system config.abis.system, default 'iims'). An ABIS match never confirms on its own: as for any
++//   visual result a person decides, unless a single tag read agrees. Only a match ABIS itself confirmed carries a
++//   similarity, so only such a match can raise the tag-swap check. If ABIS cannot be reached, the matcher below is used.
+ import fs from 'fs';
+ import path from 'path';
+ import http from 'http';
+@@ -20,6 +25,7 @@ import type { Config } from '../../server/src/config';
+ import type { DomainDb, Row, Param } from '../../server/src/db';
+ import type { AuditFn } from '../../server/src/core/audit';
+ import { now, httpErr, paging, sha256 } from '../../server/src/core/util';
++import crypto from 'crypto';
+ import { aiClient } from '../../server/src/ai/contract';
+ import type { CpsService } from './service';
+ import type { MesForCps } from './app';
+@@ -37,6 +43,10 @@ const STATUSES = ['open', 'auto_confirmed', 'needs_review', 'confirmed', 'reject
+ export const DISCLAIMER = 'Confidence is an estimate, not a certainty: a person confirms every identification that is not a single clear tag read (FR-AI-010).';
+ export const BASELINE_NOTE = 'Baseline matcher: compares overall image appearance (colour histogram and perceptual hashes) with confirmed reference photos. It does not recognise individual animals and is easily misled by background, light and pose, so its confidence is capped at 60 % and a person always confirms.';
+ const NO_MODEL = 'No vision model installed (FR-AI-002: install an offline model package in AI & Models)';
++/** Highest confidence given to an ABIS match: below RFID, so only a tag read can confirm on its own. */
++export const ABIS_CAP = 0.95;
++/** ABIS 'uncertain' results (close to another animal, or below its accept threshold) stay low. */
++const ABIS_UNCERTAIN_CAP = 0.5;
+ 
+ type User = { username: string } | string | undefined | null;
+ const uname = (u: User): string => (typeof u === 'string' ? u : (u && u.username) || 'system');
+@@ -251,6 +261,86 @@ export function createRecognitionService(deps: RecognitionDeps) {
+   async function visualCandidates(images: Row[], station: string | null): Promise<{ list: Candidate[]; usedModel: boolean; note: string | null }> {
+     const withDesc = images.filter((i) => i.descriptor);
+     if (!images.length) return { list: [], usedModel: false, note: null };
++    const ab = await abisCandidates(images);
++    if (ab && ab.list.length) return { list: ab.list, usedModel: true, note: ab.notes.length ? ab.notes.join('; ') : null };
++    const fallback = await localCandidates(images, withDesc, station);
++    const notes = (ab ? ab.notes : []).concat(fallback.note ? [fallback.note] : []);
++    return { list: fallback.list, usedModel: fallback.usedModel, note: notes.length ? notes.join('; ') : null };
++  }
++
++  // ------------------------------------------------------------ ABIS biometric identifier (optional)
++  function postMultipart(url: string, key: string, fields: Record<string, string>, file: { name: string; mime: string; data: Buffer }, timeoutMs: number): Promise<{ status: number; body: Row }> {
++    return new Promise((resolve, reject) => {
++      let u: URL; try { u = new URL(url); } catch (_) { return reject(new Error('ABIS URL is not valid')); }
++      const boundary = '----iims' + crypto.randomBytes(12).toString('hex');
++      const parts: Buffer[] = [];
++      for (const [k, v] of Object.entries(fields)) parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`));
++      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="${file.name}"\r\nContent-Type: ${file.mime}\r\n\r\n`), file.data, Buffer.from(`\r\n--${boundary}--\r\n`));
++      const body = Buffer.concat(parts);
++      const lib = u.protocol === 'https:' ? https : http;
++      const rq = lib.request(u, { method: 'POST', timeout: timeoutMs, headers: { 'X-ABIS-Key': key, 'Content-Type': `multipart/form-data; boundary=${boundary}`, 'Content-Length': body.length } }, (res) => {
++        const c: Buffer[] = []; res.on('data', (d: Buffer) => c.push(d));
++        res.on('end', () => resolve({ status: res.statusCode || 0, body: P<Row>(Buffer.concat(c).toString('utf8'), {}) }));
++      });
++      rq.on('timeout', () => rq.destroy(new Error(`no answer within ${Math.round(timeoutMs / 1000)} s`)));
++      rq.on('error', reject);
++      rq.end(body);
++      return undefined;
++    });
++  }
++
++  /** Asks ABIS about each photo. null = ABIS not configured; otherwise candidates plus notes for the reviewer. */
++  async function abisCandidates(images: Row[]): Promise<{ list: Candidate[]; notes: string[] } | null> {
++    const cfg = config.abis;
++    if (!cfg || !cfg.url || !cfg.key) return null;
++    const notes: string[] = [];
++    const best = new Map<number, Candidate>();
++    for (const img of images) {
++      let data: Buffer;
++      try { data = fs.readFileSync(path.resolve(config.dataDir, img.path)); } catch (_) { notes.push(`ABIS: image ${img.id} is missing from the media folder`); continue; }
++      let r: { status: number; body: Row };
++      try {
++        r = await postMultipart(cfg.url + '/api/integration/v1/identify', cfg.key, {
++          client_ref: 'iims-' + String(img.sha256).slice(0, 40),
++          location: String(img.station || ''),
++          captured_at: String(img.captured_at || '')
++        }, { name: `cps-${img.id}${EXT[img.mime as ImageMime] || ''}`, mime: String(img.mime), data }, cfg.timeoutMs);
++      } catch (e) { notes.push(`ABIS could not be reached (${(e as Error).message}); the built-in matcher was used instead`); return { list: [], notes }; }
++      if (r.status !== 200) {
++        notes.push(`ABIS refused image ${img.id} (HTTP ${r.status}${r.body && r.body.error ? ': ' + r.body.error : ''})`);
++        if (r.status === 401 || r.status === 403 || r.status >= 500) return { list: [], notes };
++        continue;
++      }
++      if (r.body.rejected) { notes.push(`ABIS could not use image ${img.id}: ${r.body.rejected}`); continue; }
++      const results: Row[] = Array.isArray(r.body.results) ? r.body.results : [];
++      if (!results.length) notes.push(`ABIS found no animal in image ${img.id}`);
++      for (const x of results) {
++        // A fresh answer nests the animal; a repeated one (same photo sent again) is flat.
++        const abisId = x.animal ? x.animal.abis_id : x.abis_id;
++        const ext: Row = (x.animal ? x.animal.external_ids : x.external_ids) || {};
++        const sim = typeof x.similarity === 'number' ? Math.round(x.similarity * 1000) / 1000 : null;
++        if (x.result === 'unknown') { notes.push(`ABIS: the animal in image ${img.id} matches no registered animal (unknown)`); continue; }
++        if (x.result !== 'confirmed' && x.result !== 'uncertain') continue;
++        const regId = ext[cfg.system];
++        if (!regId) { notes.push(`ABIS matched ${abisId}, which is not linked to an IIMS registration number`); continue; }
++        const a = await mes.findByRegId(String(regId));
++        if (!a) { notes.push(`ABIS matched ${abisId}, linked to ${regId}, which MES does not know`); continue; }
++        const confirmed = x.result === 'confirmed';
++        const conf = sim == null ? 0 : Math.round(Math.min(confirmed ? ABIS_CAP : ABIS_UNCERTAIN_CAP, sim) * 1000) / 1000;
++        const c: Candidate = { animal_id: a.id, reg_id: a.reg_id, rfid: a.rfid, confidence: conf, source: 'visual-model',
++          reasons: [confirmed
++            ? `ABIS biometric match ${abisId} (similarity ${sim}, ${x.biometric_type || 'body'}): an estimate, a person confirms`
++            : `ABIS uncertain match ${abisId} (similarity ${sim}): too close to call, a person must check`] };
++        if (confirmed && sim != null) c.similarity = sim;
++        const cur = best.get(a.id);
++        if (!cur || c.confidence > cur.confidence) best.set(a.id, c);
++      }
++    }
++    return { list: Array.from(best.values()).sort((a, b) => b.confidence - a.confidence).slice(0, 3), notes };
++  }
++
++  /** Installed vision model, else the baseline appearance matcher. */
++  async function localCandidates(images: Row[], withDesc: Row[], station: string | null): Promise<{ list: Candidate[]; usedModel: boolean; note: string | null }> {
+     const m = await models();
+     if (m['cps.visual_reid']) {
+       const list: Candidate[] = [];
+diff --git a/server/test/abis.test.ts b/server/test/abis.test.ts
+new file mode 100644
+index 0000000..e6a878a
+--- /dev/null
++++ b/server/test/abis.test.ts
+@@ -0,0 +1,202 @@
++// CPS recognition with the ABIS biometric identifier (config "abis"), against a stub ABIS that answers like
++// ABIS's integration API (POST /api/integration/v1/identify, header X-ABIS-Key, multipart field "image").
++import assert from 'assert';
++import http from 'http';
++import zlib from 'zlib';
++import crypto from 'crypto';
++import { startServer, TestServer, Api, ApiResult } from './helpers';
++import type { Suite } from './run';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++let S: TestServer; let api: Api; let T: string; let GROUP: string;
++let A: any; let B: any; let UNLINKED: any;
++let abis: http.Server; let abisPort = 0;
++const KEY = 'abis_testkey_0123456789abcdefghijkl';
++const R = '/api/cps/recognition';
++const U1 = '530000001';
++/** What the stub ABIS answers, by image sha256. */
++const answers = new Map<string, any>();
++const calls: { key: string; clientRef: string; sha: string }[] = [];
++
++async function ok(p: Promise<ApiResult>, expect?: number): Promise<any> {
++  const r = await p;
++  assert.strictEqual(r.status, expect || 200, `HTTP ${r.status}: ${r.text}`);
++  return r.body;
++}
++
++// Distinct small PNGs.
++const CRC = (() => { const t: number[] = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
++function crc32(b: Buffer): number { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
++function chunk(type: string, data: Buffer): Buffer {
++  const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
++  const td = Buffer.concat([Buffer.from(type, 'ascii'), data]);
++  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td), 0);
++  return Buffer.concat([len, td, crc]);
++}
++let seed = 0;
++function photo(): Buffer {
++  const s = ++seed; const w = 24; const h = 24;
++  const rows = Buffer.alloc((w * 3 + 1) * h);
++  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * (w * 3 + 1) + 1 + x * 3; rows[o] = (x * s * 7) & 255; rows[o + 1] = (y * s * 13) & 255; rows[o + 2] = (s * 31) & 255; }
++  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
++  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
++}
++const sha = (b: Buffer) => crypto.createHash('sha256').update(b).digest('hex');
++const match = (result: string, animal: any, similarity: number) => ({ results: [{ result, similarity, biometric_type: 'face',
++  animal: animal ? { id: 1, abis_id: 'CAT-2026-0000' + animal.id, external_ids: animal.reg_id ? { iims: animal.reg_id } : {} } : null }] });
++
++/** Parses the image part out of the multipart body. */
++function imagePart(body: Buffer, boundary: string): { fields: Record<string, string>; image: Buffer | null } {
++  const fields: Record<string, string> = {}; let image: Buffer | null = null;
++  const sep = Buffer.from('--' + boundary);
++  let i = body.indexOf(sep);
++  while (i >= 0) {
++    const next = body.indexOf(sep, i + sep.length);
++    if (next < 0) break;
++    const part = body.slice(i + sep.length + 2, next - 2);
++    const he = part.indexOf('\r\n\r\n');
++    const head = part.slice(0, he).toString('utf8'); const data = part.slice(he + 4);
++    const name = (/name="([^"]+)"/.exec(head) || [])[1];
++    if (name === 'image') image = data; else if (name) fields[name] = data.toString('utf8');
++    i = next;
++  }
++  return { fields, image };
++}
++
++async function animal(rfid: string | null): Promise<any> {
++  return (await ok(api('POST', '/api/mes/animals', { unit_code: U1, species: 'Cattle', breed: 'Hanwoo', sex: 'F', birth_date: '2023-01-01', entry_date: '2024-01-01', group_code: GROUP, individual_no: `AB-${++seed}`, rfid }, T), 201)).animal;
++}
++async function reader(st: string): Promise<string> {
++  const code = `${st}-RD`;
++  await ok(api('POST', '/api/cps/devices', { device_code: code, name: `${st} reader`, category: 'RFID', protocol: 'RS232' }, T), 201);
++  await S.ctx.db.cps.run('UPDATE cps_devices SET station = ? WHERE device_code = ?', [st, code]);
++  return code;
++}
++/** Uploads photos (and an optional tag read) at a station, closes the session and returns it. */
++async function session(st: string, photos: Buffer[], tag?: string): Promise<any> {
++  if (tag) await ok(api('POST', '/api/cps/acquisition', { event_uid: `${st}-tag`, device_code: await reader(st), data_type: 'animal_id', value: tag }, T), 201);
++  for (const p of photos) await ok(api('POST', `${R}/images`, { data: p.toString('base64'), station: st }, T), 201);
++  const open = (await ok(api('GET', `${R}/sessions?station=${st}&status=open`, undefined, T))).rows;
++  assert.strictEqual(open.length, 1);
++  await ok(api('POST', `${R}/sessions/${open[0].id}/close`, {}, T));
++  return ok(api('GET', `${R}/sessions/${open[0].id}`, undefined, T));
++}
++
++const suite: Suite = {
++  async before() {
++    await new Promise<void>((resolve) => {
++      abis = http.createServer((req, res) => {
++        const c: Buffer[] = [];
++        req.on('data', (d: Buffer) => c.push(d));
++        req.on('end', () => {
++          res.setHeader('Content-Type', 'application/json');
++          if (req.url !== '/api/integration/v1/identify' || req.method !== 'POST') { res.statusCode = 404; return res.end('{"error":"Not found."}'); }
++          if (req.headers['x-abis-key'] !== KEY) { res.statusCode = 401; return res.end('{"error":"Missing, unknown or revoked API key"}'); }
++          const boundary = (/boundary=(.+)$/.exec(String(req.headers['content-type'])) || [])[1];
++          const { fields, image } = imagePart(Buffer.concat(c), boundary);
++          if (!image) { res.statusCode = 400; return res.end('{"error":"Attach an image in field \\"image\\"."}'); }
++          calls.push({ key: String(req.headers['x-abis-key']), clientRef: fields.client_ref, sha: sha(image) });
++          return res.end(JSON.stringify(answers.get(sha(image)) || { results: [{ result: 'unknown', similarity: 0.3, animal: null }] }));
++        });
++      }).listen(0, '127.0.0.1', () => { abisPort = (abis.address() as any).port; resolve(); });
++    });
++    S = await startServer('abis'); api = S.api; T = S.token;
++    await ok(api('POST', '/api/mes/units', { unit_code: U1, name: 'ABIS farm' }, T), 201);
++    GROUP = (await ok(api('POST', '/api/mes/groups', { name: 'ABIS herd', group_type: 'Fattening' }, T), 201)).code;
++    A = await animal('410000000000101'); B = await animal('410000000000102'); UNLINKED = { id: 99, reg_id: null };
++    S.ctx.recognition.configure({ windowMs: 60000 });
++  },
++  async after() { await S.close(); abis.close(); },
++  tests: [
++    {
++      name: 'ABIS: not configured, CPS never calls it and behaves as before',
++      fn: async () => {
++        S.config.abis = null;
++        const s = await session('AB0', [photo()]);
++        assert.strictEqual(calls.length, 0);
++        assert.strictEqual(s.status, 'needs_review');
++        assert.ok(!s.reasons.some((x: string) => /ABIS/.test(x)));
++      }
++    },
++    {
++      name: 'ABIS: a confirmed biometric match becomes the top candidate but still needs a person (no tag read)',
++      fn: async () => {
++        S.config.abis = { url: `http://127.0.0.1:${abisPort}`, key: KEY, system: 'iims', timeoutMs: 5000 };
++        const p = photo(); answers.set(sha(p), match('confirmed', A, 0.981));
++        const s = await session('AB1', [p]);
++        assert.strictEqual(s.status, 'needs_review');
++        assert.strictEqual(s.method, 'visual');
++        assert.strictEqual(s.candidates[0].reg_id, A.reg_id);
++        assert.strictEqual(s.candidates[0].source, 'visual-model');
++        assert.strictEqual(s.candidates[0].confidence, 0.95); // capped below an RFID read
++        assert.ok(/ABIS biometric match/.test(s.candidates[0].reasons[0]));
++        const call = calls[calls.length - 1];
++        assert.strictEqual(call.key, KEY);
++        assert.strictEqual(call.sha, sha(p)); // the original bytes reach ABIS unchanged
++        assert.strictEqual(call.clientRef, 'iims-' + sha(p).slice(0, 40));
++        // A person confirms it as usual.
++        const c = await ok(api('POST', `${R}/sessions/${s.id}/confirm`, { reg_id: A.reg_id }, T));
++        assert.strictEqual(c.status, 'confirmed');
++      }
++    },
++    {
++      name: 'ABIS: agreeing with a single tag read, the session is auto-confirmed as rfid+visual',
++      fn: async () => {
++        const p = photo(); answers.set(sha(p), match('confirmed', A, 0.97));
++        const s = await session('AB2', [p], A.rfid);
++        assert.strictEqual(s.status, 'auto_confirmed');
++        assert.strictEqual(s.chosen_reg_id, A.reg_id);
++        assert.strictEqual(s.method, 'rfid+visual');
++        assert.strictEqual(s.confidence, 0.99);
++      }
++    },
++    {
++      name: 'ABIS: a confirmed match on another animal flags a possible tag swap instead of auto-confirming',
++      fn: async () => {
++        const p = photo(); answers.set(sha(p), match('confirmed', B, 0.97));
++        const s = await session('AB3', [p], A.rfid);
++        assert.strictEqual(s.status, 'needs_review');
++        assert.ok(s.reasons.some((x: string) => /tag swap/.test(x) && x.includes(B.reg_id)), JSON.stringify(s.reasons));
++      }
++    },
++    {
++      name: 'ABIS: an uncertain match is shown with low confidence and does not overrule a tag read',
++      fn: async () => {
++        const p = photo(); answers.set(sha(p), match('uncertain', B, 0.88));
++        const s = await session('AB4', [p], A.rfid);
++        assert.strictEqual(s.status, 'auto_confirmed');
++        const b = s.candidates.find((c: any) => c.reg_id === B.reg_id);
++        assert.strictEqual(b.confidence, 0.5);
++        assert.ok(/uncertain/.test(b.reasons[0]));
++      }
++    },
++    {
++      name: 'ABIS: unknown animals, unlinked matches and refused photos are explained to the reviewer',
++      fn: async () => {
++        const p1 = photo(); answers.set(sha(p1), { results: [{ result: 'unknown', similarity: 0.31, animal: null }] });
++        const p2 = photo(); answers.set(sha(p2), match('confirmed', UNLINKED, 0.96));
++        const p3 = photo(); answers.set(sha(p3), { rejected: 'image is blurred', results: [] });
++        const s = await session('AB5', [p1, p2, p3]);
++        assert.strictEqual(s.status, 'needs_review');
++        const why = s.reasons.join(' | ');
++        assert.ok(/matches no registered animal/.test(why), why);
++        assert.ok(/not linked to an IIMS registration/.test(why), why);
++        assert.ok(/could not use image .*blurred/.test(why), why);
++      }
++    },
++    {
++      name: 'ABIS: when ABIS is down or the key is wrong, CPS falls back to its own matcher and says why',
++      fn: async () => {
++        S.config.abis = { url: 'http://127.0.0.1:1', key: KEY, system: 'iims', timeoutMs: 2000 };
++        let s = await session('AB6', [photo()], A.rfid);
++        assert.strictEqual(s.status, 'auto_confirmed'); // a tag read still works without ABIS
++        assert.ok(s.reasons.some((x: string) => /ABIS could not be reached/.test(x)), JSON.stringify(s.reasons));
++        S.config.abis = { url: `http://127.0.0.1:${abisPort}`, key: 'abis_wrong', system: 'iims', timeoutMs: 2000 };
++        s = await session('AB7', [photo()]);
++        assert.ok(s.reasons.some((x: string) => /ABIS refused .*401/.test(x)), JSON.stringify(s.reasons));
++        S.config.abis = null;
++      }
++    }
++  ]
++};
++export default suite;

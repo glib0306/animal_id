@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Offline Multi-Species Animal Biometric Identification for Livestock Farms</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .title-page { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .title-page h1 { font-size: 24pt; margin-top: 30mm; }
+  .title-page .sub { font-size: 14pt; color: #333; margin-top: 6pt; }
+  .title-page .who { font-size: 13pt; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<section class="title-page">
+  <div>
+    <h1>Offline Multi-Species Animal Biometric Identification for Livestock Farms</h1>
+    <div class="sub">Design, Implementation and Baseline Evaluation of ABIS,<br>an Animal Biometric Identification System for Low-Resource Farm Networks</div>
+  </div>
+  <div class="who">
+    A thesis submitted in fulfilment of the requirements for the degree of<br>
+    <b>Doctor of Philosophy</b><br><br>
+    by<br><span class="placeholder">[Author name]</span><br><br>
+    Supervisor: <span class="placeholder">[Supervisor name]</span><br>
+    <span class="placeholder">[Department]</span>, <span class="placeholder">[University]</span><br><br>
+    <span class="placeholder">[Month Year]</span>
+  </div>
+</section>
+
+<section class="chapter front">
+<h2>Declaration</h2>
+<p>I declare that this thesis is my own work and that it has not been submitted for any other degree. Where I have used the work of others, it is acknowledged in the text and listed in the references. <span class="placeholder">[Adapt this declaration to the wording your university requires, and add a statement on the use of AI writing and coding assistants if your institution asks for one.]</span></p>
+<p><span class="placeholder">[Signature]</span> &nbsp;&nbsp;&nbsp; <span class="placeholder">[Date]</span></p>
+
+<h2>Abstract</h2>
+<!--ABSTRACT-->
+
+<h2>Acknowledgements</h2>
+<p><span class="placeholder">[Acknowledgements: supervisor, farm partners who allowed photography, funding bodies, family.]</span></p>
+</section>
+
+<section class="chapter front">
+<h2>Contents</h2>
+<!--TOC-->
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>1 Introduction</h1>
+
+<h2>1.1 Motivation</h2>
+<p>Every livestock record, from a vaccination to a milk yield or a sale, depends on knowing which animal it belongs to. Farms solve this with ear tags, RFID transponders, brands and tattoos. These markers work until they fall out, fade or get swapped, and some of them cause pain or infection when they are applied. Ear tags on sheep and goats are lost regularly, and small farms in low-income regions often cannot afford electronic tags and readers for every animal. When a marker is lost, the animal's history is lost with it, unless someone can recognise the animal by sight.</p>
+<p>Animals carry natural identifiers that do not fall off. Cattle muzzles have ridge and bead patterns that are as distinctive as human fingerprints, Holstein coats have black and white patches that differ between individuals, and many species have recognisable faces. Animal biometrics studies how to measure these traits and use them for identification (Kühl and Burghardt, 2013). Deep convolutional networks have made this practical: a photo can be turned into a numeric vector, and photos of the same animal produce vectors that lie close together.</p>
+<p>Most published work on livestock biometrics reports accuracy for one species, one biometric trait and a curated dataset. Far less work describes a complete system that a farm could actually run, with registration, enrollment, identification, review of uncertain results, unknown animals, audit, backup and integration with the farm's other software. The gap matters most where connectivity is poor. Cloud services are not an option for a farm with no reliable internet, and the computers available there are often old: Windows 7 desktops and Android 6 phones are still common in rural offices.</p>
+
+<h2>1.2 Problem statement</h2>
+<p>This thesis addresses the following problem: how can a farm identify individual animals of several species from photographs, using only computers and phones on its own local network, in a way that is safe when the recognition model is uncertain or wrong? Safety here has a concrete meaning. A wrong identity attached to an animal's record is worse than no identity, because treatments, withdrawal periods and pedigrees follow the record. The system must therefore know when it does not know, send doubtful cases to a person, and keep unknown animals apart from registered ones.</p>
+
+<h2>1.3 Research questions</h2>
+<ol>
+  <li><b>RQ1.</b> What architecture lets a multi-species biometric identification system run fully offline on legacy hardware (Windows 7, Node.js 12, Python 3.7, Android 6) while keeping the recognition model replaceable?</li>
+  <li><b>RQ2.</b> How should an open-set decision rule be designed so that a generic, untrained embedding model cannot silently assign wrong identities?</li>
+  <li><b>RQ3.</b> How well does a baseline pipeline built from public pre-trained models (a COCO detector and an ImageNet ResNet-50 embedder) separate different animals, and how stable is it under photographic changes?</li>
+  <li><b>RQ4.</b> What does such a system need beyond recognition (enrollment quality control, unknown-animal handling, auditing, mobile synchronisation, ERP integration) to be usable on a farm?</li>
+</ol>
+
+<h2>1.4 Contributions</h2>
+<p>The thesis makes four contributions. The first is the design and implementation of ABIS, an Animal Biometric Identification System with a local server, a stateless AI engine, a Windows desktop application and an Android application, all of which work without internet access. The second is an open-set decision rule with per-species thresholds, a margin test against the second-best animal, a review band for uncertain matches and automatic grouping of repeated sightings of unknown animals. The third is a reproducible baseline evaluation on photographs of distinct real animals from Wikimedia Commons, which measures how often different animals are confused and how much photographic change the pipeline tolerates. The fourth is a set of engineering results on running modern deep learning on legacy platforms, including a desktop shell that starts and stops all services itself and an Android client that queues work while offline.</p>
+<p>I want to be clear about what the thesis does not claim. It does not report the accuracy of ABIS on repeated photographs of the same individual animals taken on different days, because no such dataset was collected for this work. The baseline embedder was trained to classify ImageNet object categories and not to tell individual animals apart. The results in Chapter 6 therefore describe the behaviour of a baseline and an upper bound on genuine-match stability, and Chapter 7 explains what data would be needed to measure field accuracy.</p>
+
+<h2>1.5 Thesis structure</h2>
+<p>Chapter 2 reviews animal identification methods, animal biometrics and open-set recognition. Chapter 3 states the requirements and the constraints of the target environment. Chapter 4 describes the architecture and the implementation of each component. Chapter 5 sets out the evaluation method, Chapter 6 reports the results, and Chapter 7 discusses them together with the limitations of the work. Chapter 8 concludes and lists future work.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>2 Background and Related Work</h1>
+
+<h2>2.1 Conventional livestock identification</h2>
+<p>Permanent and semi-permanent marks such as ear notches, tattoos, freeze brands and hot brands have been used for centuries. Ear tags are now the most common method, and electronic identification with low-frequency RFID transponders follows the ISO 11784 and ISO 11785 standards for code structure and air interface. Awad (2016) reviews these methods for cattle and lists their weaknesses: tags are lost or damaged, they can be moved between animals for fraud, and invasive marks raise welfare concerns. RFID also needs a reader for every handling point, which adds cost and still fails when the transponder is lost.</p>
+
+<h2>2.2 Animal biometrics</h2>
+<p>Kühl and Burghardt (2013) define animal biometrics as the quantification and detection of phenotypic appearance for identification. The traits used for livestock include the muzzle print of cattle and buffalo, coat patterns, faces, ear vein patterns and the iris or retina. Muzzle prints have received the most attention in cattle. Kumar et al. (2018) trained deep networks on muzzle point images and reported high identification accuracy on a dataset of 500 cattle. Coat patterns suit breeds with distinctive markings: Andrew, Greatwood and Burghardt (2017) localised and identified Holstein Friesian cattle from aerial and ground images with deep networks, and Andrew et al. (2021) extended the approach with deep metric learning so that new individuals could be added without retraining. Face recognition has been studied for pigs (Hansen et al., 2018), sheep and other species, usually with networks adapted from human face recognition.</p>
+<p>Schneider et al. (2019) reviewed computer vision for animal re-identification from camera traps and found the same pattern seen in livestock work: good results on curated datasets of one species, few systems that handle new individuals, and little attention to deployment. Their review is about wildlife, but the conclusion carries over to farms. A working system needs to treat animals it has never seen as a normal case and not as an error.</p>
+
+<h2>2.3 Deep metric learning and re-identification</h2>
+<p>Re-identification methods map an image to an embedding vector so that images of the same identity lie close together. FaceNet (Schroff, Kalenichenko and Philbin, 2015) trained such embeddings with a triplet loss, and ArcFace (Deng et al., 2019) used an additive angular margin to make the classes more compact. Person re-identification research, surveyed by Ye et al. (2021), developed evaluation conventions that are also useful for animals: Rank-1 accuracy for closed-set search, and mean average precision for retrieval. Embeddings make enrollment cheap. Adding a new animal means storing a few vectors, with no retraining of the network.</p>
+<p>The embedder in this work is a ResNet-50 (He et al., 2016) trained on ImageNet (Deng et al., 2009) for object classification. Its penultimate layer gives a 2048-dimensional vector that describes general visual content. It was never trained to separate individuals of the same species, so it is a weak biometric model by design. I use it as a baseline because it is public, runs on a CPU and lets the rest of the system be built and tested before a species-specific model exists.</p>
+
+<h2>2.4 Detection</h2>
+<p>Identification needs the animal to be found and cropped first. Faster R-CNN (Ren et al., 2015) introduced a region proposal network that made two-stage detection fast. The torchvision implementation with a MobileNetV3-Large backbone (Howard et al., 2019) trades some accuracy for speed on a CPU. Trained on the COCO dataset (Lin et al., 2014), it detects ten animal categories, among them cow, sheep, horse and bird. COCO has no pig, goat, rabbit or camel classes, so a COCO detector will label a goat as a sheep, or miss a rabbit altogether. This limitation shapes the design in Chapter 4: the detector's class is used only as a hint about the species, and the operator's choice of species takes precedence.</p>
+
+<h2>2.5 Open-set recognition</h2>
+<p>A farm herd changes. Animals are born, bought and sold, and visiting animals appear at the gate. An identification system will see animals that are not in its gallery. Scheirer et al. (2013) formalised this as open-set recognition and showed that a classifier forced to pick one known class will assign wrong labels to unknown inputs with high confidence. The standard remedy is a rejection threshold on the similarity score. ISO/IEC 19795-1 defines the related biometric error rates: the false acceptance rate (FAR), the share of impostor attempts that are wrongly accepted, and the false rejection rate (FRR), the share of genuine attempts that are wrongly rejected. Choosing a threshold trades one against the other.</p>
+
+<h2>2.6 Gap addressed by this work</h2>
+<p>The studies above report recognition accuracy, mostly for one species. What they rarely describe is the surrounding system: how enrollment photos are checked, what happens when the score falls between "same" and "different", how unknown animals are kept out of the registry, how operator corrections feed back into measured accuracy, and how the system runs where there is no internet. This thesis fills that gap with a complete implementation and a baseline evaluation that is honest about what a generic model can and cannot do.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>3 Requirements and Constraints</h1>
+
+<h2>3.1 Source of requirements</h2>
+<p>The requirements come from a Software Requirements Specification (SRS) written for the project, which covers 14 areas from animal registration to backup and recovery. Thirteen domestic species are in scope: cattle, buffalo, sheep, goat, pig, horse, donkey, camel, chicken, duck, goose, turkey and rabbit. Each has a primary and secondary biometric trait, for example muzzle and coat for cattle, or face and ear for sheep. Table 3.1 summarises the functional areas.</p>
+
+<table>
+<caption>Table 3.1. Functional areas of the ABIS requirements</caption>
+<tr><th>Area</th><th>Main requirements</th></tr>
+<tr><td>Registration</td><td>Unique generated ABIS ID per animal; species, breed, sex, birth date, owner, RFID and ear tag; status (active, sold, deceased)</td></tr>
+<tr><td>Enrollment</td><td>Several reference photos per animal and trait; reject blurred, dark, multi-animal and duplicate photos</td></tr>
+<tr><td>Detection</td><td>Find animals in an image, crop the region of interest, suggest species</td></tr>
+<tr><td>Identification</td><td>Compare with the gallery, return the best match with a similarity score, and decide confirmed, uncertain or unknown</td></tr>
+<tr><td>Unknown animals</td><td>Create temporary records, group re-sightings, register as new or link to an existing animal</td></tr>
+<tr><td>Cameras</td><td>USB, IP, RTSP and ONVIF cameras; live identification from video frames</td></tr>
+<tr><td>Tracking</td><td>Observation history per animal with time, camera and location</td></tr>
+<tr><td>AI models</td><td>Versioned models, activation and rollback, model version stored with every vector</td></tr>
+<tr><td>Reports</td><td>Population, enrollment, identifications and recognition metrics (FAR, FRR, Rank-1, unknown rejection)</td></tr>
+<tr><td>Users</td><td>Five roles: administrator, farm manager, registration operator, AI model administrator, read-only user</td></tr>
+<tr><td>Integration</td><td>Local API for ERP, RFID and camera systems; import and export files</td></tr>
+<tr><td>Backup</td><td>Full backups with verification and an offline restore procedure</td></tr>
+</table>
+
+<h2>3.2 Environmental constraints</h2>
+<p>The deployment environment fixed several technology choices before any design work began. The office computers run Windows 7, which limits the desktop runtime to Electron 22.3, the last Electron line that supports it, and the server runtime to Node.js 12. The AI engine must run on Python 3.7 with CPU-only PyTorch, since there is no GPU. Field staff use Android phones that are as old as Android 6 (API level 23). The whole system must work with no internet connection at all, and the SRS forbids exposing it to the internet. Data may leave the farm only through explicit exports and backups.</p>
+<p>These constraints rule out the usual modern choices. Cloud inference, hosted databases, recent web frameworks with build pipelines and Android libraries from the Jetpack era are all unavailable or impractical. The design in Chapter 4 uses plain JavaScript in the browser with no build step, the Android framework APIs only, SQLite as the single database, and model weight files stored on disk with SHA-256 checksums.</p>
+
+<h2>3.3 Performance targets</h2>
+<p>The SRS sets engineering targets of 95% individual identification accuracy, 95% unknown animal rejection, 90% enrollment photo acceptance and a response time under 3 seconds. It also states that these are targets and not established performance, and that they must be measured on independent test animals and images. I keep that distinction throughout the thesis. The system reports accuracy only from results that a person has checked, and the dashboard shows "not measured" until such results exist.</p>
+
+<h2>3.4 Safety requirements for the decision</h2>
+<p>Three rules follow from the problem statement in Section 1.2. A match may be confirmed automatically only when the score is high and clearly better than the next animal. A match in the doubtful range must be shown to a person and must not create a record until it is verified. An animal that matches nothing must become a temporary unknown record and never be merged into the registry automatically. These rules apply whatever the quality of the model, which is what makes it safe to run the system with a baseline model while a better one is developed.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>4 System Design and Implementation</h1>
+
+<h2>4.1 Architecture</h2>
+<p>ABIS has four parts (Figure 4.1). The AI engine is a stateless Python service: an image goes in, and a quality report, detections and embedding vectors come out. It never touches the database. The ABIS server owns all data and all decisions. It stores records in SQLite, keeps the biometric gallery in memory, runs the decision rule, enforces permissions and serves the desktop user interface. The desktop application is an Electron window around that interface, and the Android application talks to the same server over the farm's local network.</p>
+
+<figure>
+<svg width="620" height="300" viewBox="0 0 620 300" font-family="Calibri, Segoe UI, sans-serif" font-size="12">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0d2b55"/></marker></defs>
+  <rect x="20" y="20" width="170" height="56" rx="6" fill="#e9eef6" stroke="#0d2b55"/>
+  <text x="105" y="44" text-anchor="middle" font-weight="700">Desktop (Electron 22)</text>
+  <text x="105" y="62" text-anchor="middle">ABIS.exe, Windows 7+</text>
+  <rect x="225" y="20" width="170" height="56" rx="6" fill="#e9eef6" stroke="#0d2b55"/>
+  <text x="310" y="44" text-anchor="middle" font-weight="700">Android app</text>
+  <text x="310" y="62" text-anchor="middle">API 23+, offline queue</text>
+  <rect x="430" y="20" width="170" height="56" rx="6" fill="#e9eef6" stroke="#0d2b55"/>
+  <text x="515" y="44" text-anchor="middle" font-weight="700">ERP / IIMS / RFID</text>
+  <text x="515" y="62" text-anchor="middle">API keys, webhooks, files</text>
+  <rect x="60" y="120" width="500" height="78" rx="6" fill="#dfe9f8" stroke="#0d2b55"/>
+  <text x="310" y="142" text-anchor="middle" font-weight="700">ABIS server (Node.js 12, Express)</text>
+  <text x="310" y="161" text-anchor="middle">auth and roles, REST API, WebSocket events, decision rule, gallery search</text>
+  <text x="310" y="179" text-anchor="middle">SQLite (WAL) database, photo store, reports, audit, backups, change feed</text>
+  <rect x="160" y="232" width="300" height="56" rx="6" fill="#eef9f1" stroke="#109a4a"/>
+  <text x="310" y="256" text-anchor="middle" font-weight="700">AI engine (Python 3.7, PyTorch CPU)</text>
+  <text x="310" y="274" text-anchor="middle">quality gate, detection, cropping, embedding</text>
+  <line x1="105" y1="76" x2="200" y2="118" stroke="#0d2b55" marker-end="url(#ar)"/>
+  <line x1="310" y1="76" x2="310" y2="118" stroke="#0d2b55" marker-end="url(#ar)"/>
+  <line x1="515" y1="76" x2="420" y2="118" stroke="#0d2b55" marker-end="url(#ar)"/>
+  <line x1="310" y1="198" x2="310" y2="230" stroke="#109a4a" marker-end="url(#ar)"/>
+  <text x="318" y="218" fill="#109a4a">HTTP on 127.0.0.1 + shared token</text>
+</svg>
+<figcaption>Figure 4.1. ABIS components. All connections stay on the computer or the farm's local network.</figcaption>
+</figure>
+
+<p>The split between the AI engine and the server answers RQ1. The recognition model can be replaced without touching the data model, because the server sees only vectors and their model version. Each component also runs in its own legacy runtime: the server needs Node.js 12 for Windows 7, while PyTorch needs Python. Both services listen on 127.0.0.1 by default, and the AI engine refuses to bind to another address without a shared token.</p>
+
+<h2>4.2 AI engine pipeline</h2>
+<p>The engine processes an image in five steps. The quality gate decodes the image and rejects it if the shorter side is under 160 pixels, if the variance of the Laplacian on a 512-pixel grey copy is under 60 (a blur measure), or if the mean brightness lies outside 35 to 225. A 64-bit difference hash (dHash) is computed for near-duplicate checks. The detector, Faster R-CNN with a MobileNetV3-Large FPN backbone trained on COCO, runs at a shorter side of 640 pixels, and detections of animal classes with a score of at least 0.5 are kept, up to five per image. Each detection maps to species candidates, for example "cow" to cattle or buffalo, and "sheep" to sheep or goat. For the body trait each detected box is cropped with an 8% margin. For close-up traits such as face or muzzle, where the photo is taken of the region itself, the whole frame is used as the region. A light denoising step is applied to the crop.</p>
+<p>The embedder is a ResNet-50 with ImageNet weights and the classification layer removed. It produces a 2048-dimensional vector, averaged with the vector of the mirrored crop and normalised to unit length. Both weight files are stored locally with their SHA-256 hashes in a manifest, so the engine never downloads anything at run time. On the test computer the engine uses the physical CPU cores only, since hyper-threads slowed PyTorch down in early tests.</p>
+
+<h2>4.3 Gallery search and the decision rule</h2>
+<p>Enrollment vectors are stored as 32-bit floats in SQLite, grouped by biometric trait and model version. The server loads them into an in-memory cache and searches by exact cosine similarity, which is a dot product between unit vectors. Vectors from different model versions are never compared, so changing the embedder requires re-enrollment, and the old vectors stay in the database for audit. For each query the search returns the best similarity per animal, limited to the chosen species when it is known.</p>
+<p>The decision rule answers RQ2. Let <i>s</i><sub>1</sub> be the best similarity and <i>s</i><sub>2</sub> the best similarity of a different animal. With per-species thresholds <i>T</i><sub>accept</sub>, <i>T</i><sub>review</sub> and margin <i>m</i>:</p>
+<p class="eq">confirmed if s<sub>1</sub> &#8805; T<sub>accept</sub> and s<sub>1</sub> &#8722; s<sub>2</sub> &#8805; m; &nbsp; uncertain if s<sub>1</sub> &#8805; T<sub>review</sub>; &nbsp; unknown otherwise.</p>
+<p>The default values are <i>T</i><sub>accept</sub> = 0.92, <i>T</i><sub>review</sub> = 0.82 and <i>m</i> = 0.03 for every species. The margin test protects against look-alike animals: two very similar candidates make the result uncertain even when both scores are high. A confirmed result records an observation for the animal. An uncertain result is shown with its candidates, and nothing is recorded until a person confirms or corrects it. An unknown result is compared with open unknown records using the accept threshold, so a repeat sighting increments the existing record instead of creating a new one. Photos that fail the quality gate, or show no animal, become rejected events with no identity attached.</p>
+<p>When an operator marks a result as correct, wrong or a new animal, the event is stored as verified. Reports compute FAR, FRR, Rank-1 accuracy and unknown rejection only from these verified events, grouped by species and trait. This is how ABIS meets the SRS rule that accuracy must be measured and not claimed.</p>
+
+<h2>4.4 Enrollment</h2>
+<p>An enrollment photo must pass the quality gate, contain exactly one detected animal and differ from the animal's existing photos by more than 4 bits of dHash. It must also not match a different registered animal of the same species: if the photo would be confirmed as another animal under the decision rule, enrollment stops with a possible-duplicate warning that only a supervisor can override. This guard prevents one animal from being registered twice under two IDs, which would otherwise split its history. An animal's enrollment status is not enrolled, partial or enrolled, depending on how many accepted photos it has.</p>
+
+<h2>4.5 Data model and server</h2>
+<p>The SQLite database has 26 tables created by three append-only migrations that run inside a transaction at start-up. The main tables are animals, species, breeds, farms, animal images, biometric profiles and embeddings, identification events, observations, unknown animals, cameras, AI models and model versions, users, roles, permissions, sessions, audit logs and system settings. Write-ahead logging lets readers continue during writes, and synchronous mode FULL protects against power loss, which is common on farms.</p>
+<p>The server is written for Node.js 12 with Express and better-sqlite3. Passwords are hashed with bcrypt and must have at least 10 characters. Temporary passwords must be changed at the first sign-in, and five failed attempts lock the account for 15 minutes. Session tokens are 256-bit random values stored only as SHA-256 hashes and expire after 12 hours. Each route checks one of 15 permissions, grouped into the five roles of the SRS. Biometric photos are served only to signed-in users. The audit log records sign-ins, registrations, enrollments, verifications, user changes, exports and backups.</p>
+
+<h2>4.6 Desktop application</h2>
+<p>The desktop interface is a single-page application in plain JavaScript with no build step, so it can be changed and served on an offline machine without a JavaScript toolchain. It has screens for the dashboard, live identification, the animal registry, registration, biometric enrollment, unknown animals, tracking, cameras, AI models, reports, users, backup, ERP integration and settings. The dashboard and reports show only measured values. Where the reference design showed figures the system cannot produce, such as accuracy percentages without verified data or frames per second, they were left out.</p>
+<p>The Windows launcher, ABIS.exe, is an Electron 22.3 shell. When it starts, it checks whether the server is already running. If not, it starts the AI engine and the server as hidden processes, shows a progress screen, opens the interface when the server answers, and stops both processes when the window closes. On a first start it shows the generated administrator password in a dialog. The window refuses navigation to any address other than the local server and grants camera access only to that origin.</p>
+
+<h2>4.7 Android application</h2>
+<p>The Android client targets API level 23 and uses only framework APIs, so it builds offline and runs on old phones. It covers sign-in, the dashboard, the registry with photo cards, animal profiles, registration with a step-by-step photo checklist, identification from the camera or the gallery, observations and reports. A local SQLite database caches the registry and thumbnails, so the registry stays readable when the phone loses the farm network. Registrations, identifications and observations made offline go into a queue. Each queued item carries a client reference, and the server treats a repeated reference as the same request, so a retry after a dropped connection cannot create a duplicate animal or a duplicate identification.</p>
+
+<h2>4.8 Integration</h2>
+<p>Farm ERP systems, RFID readers and camera systems connect through a local integration API at <code>/api/integration/v1</code>, authenticated with scoped API keys stored as SHA-256 hashes. ABIS keeps identity, while the ERP keeps its own records and refers to animals by its own IDs, which ABIS stores as links. SQLite triggers on animals, links, identification events, observations and unknown animals write an ordered change feed, so every change is captured whichever client made it. Webhooks deliver the feed in signed batches with exponential back-off, and a file exchange folder imports CSV or JSON files and exports the herd. A connector for a Livestock IIMS system was built on the same API: it synchronises animals by RFID and, at a check-point station, uses an ABIS photo match as supporting evidence next to the tag reading.</p>
+
+<h2>4.9 Backup and recovery</h2>
+<p>A backup is a folder with an online SQLite snapshot, all photos, the model manifest and a manifest of SHA-256 hashes for every file. ABIS verifies each backup right after writing it, by re-hashing the files and running SQLite's integrity check. Restore is an offline command-line step that verifies the backup first and moves the current data aside before copying, so a failed restore cannot destroy the working data.</p>
+
+<h2>4.10 Testing</h2>
+<p>The server has 51 automated tests that run against a temporary database and a stub AI engine. They cover authentication and forced password change, permissions, registration, enrollment quality and duplicate guards, the decision rule, unknown grouping, verification metrics, exports, backups, the audit log, mobile synchronisation, the integration API and the IIMS connector. The AI engine has unit tests for the quality gate and the hash, and the Android project has 6 unit tests. Every desktop screen was also rendered in a headless browser against a live server and AI engine and checked for script errors.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>5 Evaluation Method</h1>
+
+<h2>5.1 What can and cannot be measured</h2>
+<p>A proper evaluation of individual identification needs several photographs of each animal, taken at different times, so that the gallery photo and the query photo differ in pose, light, dirt and background the way field photos do. No such dataset was collected for this thesis. Using the same photo for enrollment and query would measure nothing, since the similarity would be 1.0 by construction. I therefore designed the evaluation around two questions that can be answered honestly with available data.</p>
+<p>The first question is how similar the embeddings of different animals are. This is the impostor side of the problem. It determines how often the system would confirm the wrong animal or fail to reject an unknown one, and it can be measured with any set of photographs of distinct animals. The second question is how stable an animal's embedding is under photographic changes that do not change the animal: cropping, lighting, slight rotation, blur and compression. I measure this with edited copies of each photo. These edited copies keep the pose and the background of the original, so a real second photo of the animal will usually score lower. The genuine results in Chapter 6 are therefore an upper bound, and I report them as such.</p>
+
+<h2>5.2 Data</h2>
+<p>The photographs come from Wikimedia Commons, which hosts freely licensed images with author and licence information. For each species and breed in the sample herd, a script first used the Commons full-text search (for example "Jersey cow" or "Boer goat"). When the search service became overloaded, the remaining species were collected from breed categories instead, such as "Boer goat" or "Rhode Island Red". In both cases the script kept JPEG files at least 640 pixels wide, wider than tall, under public-domain, CC0, CC BY or CC BY-SA licences, and skipped titles that suggested drawings, maps, food or museum objects. It downloaded Commons thumbnails 640 to 960 pixels wide and recorded the title, author, licence and source of every file.</p>
+<p>The collection was stopped early, after 181 photographs, so the set is uneven: 103 cattle, 25 goats, 18 buffalo, 15 chickens, 6 ducks, 5 donkeys, 4 camels, 4 geese and one horse, with no pigs, sheep, rabbits or turkeys. Cattle dominate every result below. Each photo is treated as a different individual. This is an assumption, since a photographer may have uploaded two pictures of the same cow, and the near-duplicate filter described next only removes copies of the same picture.</p>
+
+<h2>5.3 Procedure</h2>
+<p>Each photo was processed by the ABIS AI engine exactly as in enrollment, with the body trait. Photos for which the engine did not find exactly one animal were set aside and counted per species as a detection result, and of the remaining photos any pair with a dHash distance of 6 bits or less would have been reduced to one (none was found). For every accepted photo, the script then made three edited copies: two chosen at random from crop (85 to 93% of the frame, random offset), lighting (brightness 0.7, 0.8, 1.2 or 1.3 and contrast 0.8 to 1.2), rotation (5 or 8 degrees either way), Gaussian blur (radius 1.5) and strong JPEG compression (quality 40), plus one combined edit: a crop, a 5 degree rotation, brightness 0.8 or 1.2, blur of radius 1.0 and JPEG quality 60. The edited copy was processed in the same way, and its similarity to the original was recorded as a genuine score. If the engine no longer found exactly one animal in the edited copy, this was counted as a failure to acquire.</p>
+<p>Impostor scores are the cosine similarities between all pairs of distinct photos of the same species, which is the comparison the gallery search makes. Cross-species pairs are reported separately for reference. From the two score sets I compute FAR and FRR over thresholds from 0.50 to 1.00 and the equal error rate (EER), following ISO/IEC 19795-1.</p>
+<p>Finally I simulate the open-set decision. Seventy percent of the animals, chosen at random with a fixed seed, form the gallery with one photo each. The edited copies of gallery animals are queries for known animals, and the original and edited photos of the other 30% are queries for unseen animals. Each query is decided with the ABIS rule and default thresholds, searching only animals of the same species. For known animals I count correct confirmations, wrong confirmations, uncertain and unknown results, and Rank-1 accuracy. For unseen animals the correct outcome is unknown, and a confirmation is a false acceptance.</p>
+
+<h2>5.4 Environment</h2>
+<p>All runs used the ABIS AI engine code and model files without changes: torchvision Faster R-CNN MobileNetV3-Large FPN (COCO) and ResNet-50 (ImageNet), PyTorch 1.13.1 for CPU, Python 3.7, on a laptop with an Intel Core i5-10210U processor (4 cores, 8 threads) and 32 GB of memory, with no GPU. Random choices used a fixed seed, and the scripts (<code>docs/publications/eval</code>), the photo list with licence records (<code>data/evaluation-photos.json</code>) and the raw results (<code>data/experiment.json</code>) are kept with the thesis materials so that the evaluation can be repeated.</p>
+</section>
+
+<!--RESULTS_CHAPTER-->
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>7 Discussion</h1>
+<!--DISCUSSION-->
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>8 Conclusion and Future Work</h1>
+<!--CONCLUSION-->
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter refs">
+<h1>References</h1>
+<p>Andrew, W., Greatwood, C. and Burghardt, T. (2017). Visual localisation and individual identification of Holstein Friesian cattle via deep learning. In <i>Proceedings of the IEEE International Conference on Computer Vision Workshops (ICCVW)</i>, pp. 2850-2859.</p>
+<p>Andrew, W., Gao, J., Mullan, S., Campbell, N., Dowsey, A. W. and Burghardt, T. (2021). Visual identification of individual Holstein-Friesian cattle via deep metric learning. <i>Computers and Electronics in Agriculture</i>, 185, 106133.</p>
+<p>Awad, A. I. (2016). From classical methods to animal biometrics: A review on cattle identification and tracking. <i>Computers and Electronics in Agriculture</i>, 123, 423-435.</p>
+<p>Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K. and Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. In <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, pp. 248-255.</p>
+<p>Deng, J., Guo, J., Xue, N. and Zafeiriou, S. (2019). ArcFace: Additive angular margin loss for deep face recognition. In <i>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</i>, pp. 4690-4699.</p>
+<p>Hansen, M. F., Smith, M. L., Smith, L. N., Salter, M. G., Baxter, E. M., Farish, M. and Grieve, B. (2018). Towards on-farm pig face recognition using convolutional neural networks. <i>Computers in Industry</i>, 98, 145-152.</p>
+<p>He, K., Zhang, X., Ren, S. and Sun, J. (2016). Deep residual learning for image recognition. In <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, pp. 770-778.</p>
+<p>Howard, A., Sandler, M., Chu, G., Chen, L.-C., Chen, B., Tan, M., Wang, W., Zhu, Y., Pang, R., Vasudevan, V., Le, Q. V. and Adam, H. (2019). Searching for MobileNetV3. In <i>Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)</i>, pp. 1314-1324.</p>
+<p>ISO/IEC 19795-1:2021. <i>Information technology - Biometric performance testing and reporting - Part 1: Principles and framework</i>. International Organization for Standardization.</p>
+<p>ISO 11784:1996. <i>Radio frequency identification of animals - Code structure</i>. International Organization for Standardization.</p>
+<p>Kühl, H. S. and Burghardt, T. (2013). Animal biometrics: quantifying and detecting phenotypic appearance. <i>Trends in Ecology and Evolution</i>, 28(7), 432-441.</p>
+<p>Kumar, S., Pandey, A., Satwik, K. S. R., Kumar, S., Singh, S. K., Singh, A. K. and Mohan, A. (2018). Deep learning framework for recognition of cattle using muzzle point image pattern. <i>Measurement</i>, 116, 1-17.</p>
+<p>Lin, T.-Y., Maire, M., Belongie, S., Hays, J., Perona, P., Ramanan, D., Dollár, P. and Zitnick, C. L. (2014). Microsoft COCO: Common objects in context. In <i>European Conference on Computer Vision (ECCV)</i>, pp. 740-755.</p>
+<p>Paszke, A. et al. (2019). PyTorch: An imperative style, high-performance deep learning library. In <i>Advances in Neural Information Processing Systems 32 (NeurIPS)</i>, pp. 8024-8035.</p>
+<p>Ren, S., He, K., Girshick, R. and Sun, J. (2015). Faster R-CNN: Towards real-time object detection with region proposal networks. In <i>Advances in Neural Information Processing Systems 28 (NIPS)</i>, pp. 91-99.</p>
+<p>Scheirer, W. J., de Rezende Rocha, A., Sapkota, A. and Boult, T. E. (2013). Toward open set recognition. <i>IEEE Transactions on Pattern Analysis and Machine Intelligence</i>, 35(7), 1757-1772.</p>
+<p>Schneider, S., Taylor, G. W., Linquist, S. and Kremer, S. C. (2019). Past, present and future approaches using computer vision for animal re-identification from camera trap data. <i>Methods in Ecology and Evolution</i>, 10(4), 461-470.</p>
+<p>Schroff, F., Kalenichenko, D. and Philbin, J. (2015). FaceNet: A unified embedding for face recognition and clustering. In <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</i>, pp. 815-823.</p>
+<p>Ye, M., Shen, J., Lin, G., Xiang, T., Shao, L. and Hoi, S. C. H. (2021). Deep learning for person re-identification: A survey and outlook. <i>IEEE Transactions on Pattern Analysis and Machine Intelligence</i>, 44(6), 2872-2893.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>Appendix A. Main API endpoints</h1>
+<table>
+<caption>Table A.1. Selected REST endpoints of the ABIS server (prefix /api)</caption>
+<tr><th>Method and path</th><th>Permission</th><th>Purpose</th></tr>
+<tr><td><code>POST /auth/login</code></td><td>none</td><td>Sign in; returns a session token</td></tr>
+<tr><td><code>GET /dashboard</code></td><td>animals.read</td><td>Counts, today's results, recent events, AI engine state</td></tr>
+<tr><td><code>GET /animals</code>, <code>POST /animals</code></td><td>animals.read / animals.write</td><td>Search and register animals</td></tr>
+<tr><td><code>POST /animals/:id/enroll</code></td><td>enroll.write</td><td>Upload enrollment photos with quality and duplicate checks</td></tr>
+<tr><td><code>POST /identify</code></td><td>identify.run</td><td>Identify every animal in a photo</td></tr>
+<tr><td><code>POST /events/:id/verify</code></td><td>identify.verify</td><td>Mark a result correct, wrong or a new animal</td></tr>
+<tr><td><code>GET /unknowns</code> and actions</td><td>animals.read / identify.verify</td><td>List, register, link or dismiss unknown animals</td></tr>
+<tr><td><code>GET /reports/summary</code></td><td>reports.read</td><td>Population, activity and recognition metrics</td></tr>
+<tr><td><code>POST /backups</code></td><td>backup.manage</td><td>Create and verify a full backup</td></tr>
+<tr><td><code>/integration/v1/*</code></td><td>API key scopes</td><td>ERP, RFID and camera integration</td></tr>
+</table>
+
+<h1 style="margin-top:24pt">Appendix B. Software versions</h1>
+<table>
+<caption>Table B.1. Runtime versions fixed by the target environment</caption>
+<tr><th>Component</th><th>Version</th><th>Reason</th></tr>
+<tr><td>Node.js</td><td>12.22</td><td>Last line that runs on Windows 7</td></tr>
+<tr><td>Electron</td><td>22.3.27</td><td>Last line that runs on Windows 7</td></tr>
+<tr><td>Python</td><td>3.7</td><td>Fixed legacy environment</td></tr>
+<tr><td>PyTorch / torchvision</td><td>1.13.1 / 0.14.1 (CPU)</td><td>Last versions for Python 3.7</td></tr>
+<tr><td>SQLite (better-sqlite3)</td><td>7.6.2 binding</td><td>Prebuilt for Node.js 12</td></tr>
+<tr><td>Android</td><td>minSdk 23, compileSdk 28</td><td>Android 6 phones in the field</td></tr>
+</table>
+</section>
+
+</body>
+</html>

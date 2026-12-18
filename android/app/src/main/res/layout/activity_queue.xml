@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+<include layout="@layout/banner" android:layout_width="match_parent" android:layout_height="84dp" android:layout_marginLeft="12dp" android:layout_marginRight="12dp" android:layout_marginTop="12dp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+    android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/summary" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textSize="14sp" />
+        <Button android:id="@+id/sync" style="@style/SecondaryButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sync now" />
+    </LinearLayout>
+    <ListView android:id="@+id/list" android:divider="@android:color/transparent" android:dividerHeight="8dp" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+</LinearLayout>
+<include layout="@layout/nav_bar" />
+</LinearLayout>

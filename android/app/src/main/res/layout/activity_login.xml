@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+
+        <ImageView android:id="@+id/hero" android:layout_width="match_parent" android:layout_height="190dp"
+            android:layout_marginBottom="16dp" android:src="@drawable/hero_animals" android:scaleType="centerCrop"
+            android:background="@drawable/photo_frame" android:contentDescription="Farm animals" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="ABIS" android:textSize="32sp" android:textStyle="bold" android:textColor="@color/accent" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Animal Biometric Identification System" android:textColor="@color/muted" />
+
+        <TextView style="@style/Label" android:text="Server address (farm network)" />
+        <EditText android:id="@+id/server" style="@style/Field" android:inputType="textUri"
+            android:hint="http://192.168.1.10:8420" />
+
+        <TextView style="@style/Label" android:text="Username" />
+        <EditText android:id="@+id/username" style="@style/Field" android:inputType="text" />
+
+        <TextView style="@style/Label" android:text="Password" />
+        <EditText android:id="@+id/password" style="@style/Field" android:inputType="textPassword" />
+
+        <LinearLayout android:id="@+id/change_box" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                android:text="You signed in with a temporary password. Choose a new one (10+ characters, letters and numbers)."
+                android:textColor="@color/warn" />
+            <TextView style="@style/Label" android:text="New password" />
+            <EditText android:id="@+id/new_password" style="@style/Field" android:inputType="textPassword" />
+            <TextView style="@style/Label" android:text="Repeat new password" />
+            <EditText android:id="@+id/new_password2" style="@style/Field" android:inputType="textPassword" />
+        </LinearLayout>
+
+        <Button android:id="@+id/sign_in" style="@style/BigButton" android:text="Sign in" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textColor="@color/bad" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:textSize="12sp" android:textColor="@color/muted"
+            android:text="The phone must be on the same Wi-Fi as the ABIS server. Work done while offline is kept on the phone and sent when you are back on the farm network." />
+    </LinearLayout>
+</ScrollView>

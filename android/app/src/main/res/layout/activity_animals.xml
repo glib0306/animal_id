@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="vertical" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="4dp">
+        <EditText android:id="@+id/search" style="@style/Field" android:hint="Search ABIS ID, name, ear tag, RFID"
+            android:inputType="text" android:imeOptions="actionSearch" android:background="@drawable/search_bg"
+            android:drawableLeft="@drawable/ic_search" android:drawablePadding="10dp" android:padding="12dp" />
+        <HorizontalScrollView android:id="@+id/chips_scroll" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:scrollbars="none">
+            <LinearLayout android:id="@+id/chips" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+        <TextView android:id="@+id/source" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="12sp" android:textColor="@color/muted" android:paddingTop="8dp" android:paddingBottom="6dp" />
+        <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:divider="@android:color/transparent" android:dividerHeight="10dp" android:listSelector="@android:color/transparent" />
+    </LinearLayout>
+    <include layout="@layout/nav_bar" />
+</LinearLayout>

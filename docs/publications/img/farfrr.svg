@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="260" viewBox="0 0 620 260" font-family="Calibri, Segoe UI, sans-serif" font-size="11">
+<line x1="48" x2="606" y1="220.0" y2="220.0" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="224.0" text-anchor="end" fill="#222">0%</text>
+<line x1="48" x2="606" y1="169.0" y2="169.0" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="173.0" text-anchor="end" fill="#222">25%</text>
+<line x1="48" x2="606" y1="118.0" y2="118.0" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="122.0" text-anchor="end" fill="#222">50%</text>
+<line x1="48" x2="606" y1="67.0" y2="67.0" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="71.0" text-anchor="end" fill="#222">75%</text>
+<line x1="48" x2="606" y1="16.0" y2="16.0" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="20.0" text-anchor="end" fill="#222">100%</text>
+<text x="48.0" y="235" text-anchor="middle" fill="#222">0.5</text>
+<text x="159.6" y="235" text-anchor="middle" fill="#222">0.6</text>
+<text x="271.2" y="235" text-anchor="middle" fill="#222">0.7</text>
+<text x="382.8" y="235" text-anchor="middle" fill="#222">0.8</text>
+<text x="494.4" y="235" text-anchor="middle" fill="#222">0.9</text>
+<text x="606.0" y="235" text-anchor="middle" fill="#222">1.0</text>
+<polyline points="48.0,131.0 59.2,135.5 70.3,140.8 81.5,145.6 92.6,153.8 103.8,159.1 115.0,164.4 126.1,168.3 137.3,173.1 148.4,177.9 159.6,182.1 170.8,186.6 181.9,190.6 193.1,195.9 204.2,198.0 215.4,201.7 226.6,203.0 237.7,205.2 248.9,206.8 260.0,208.3 271.2,209.7 282.4,211.8 293.5,212.8 304.7,213.9 315.8,214.7 327.0,215.2 338.2,216.0 349.3,217.9 360.5,218.4 371.6,218.7 382.8,219.5 394.0,220.0 405.1,220.0 416.3,220.0 427.4,220.0 438.6,220.0 449.8,220.0 460.9,220.0 472.1,220.0 483.2,220.0 494.4,220.0 505.6,220.0 516.7,220.0 527.9,220.0 539.0,220.0 550.2,220.0 561.4,220.0 572.5,220.0 583.7,220.0 594.8,220.0 606.0,220.0" fill="none" stroke="#1f5fbf" stroke-width="2"/>
+<polyline points="48.0,218.7 59.2,218.7 70.3,218.7 81.5,218.7 92.6,218.7 103.8,218.7 115.0,218.7 126.1,218.7 137.3,218.7 148.4,218.7 159.6,218.7 170.8,218.7 181.9,217.5 193.1,217.5 204.2,217.5 215.4,217.5 226.6,217.5 237.7,217.5 248.9,216.2 260.0,216.2 271.2,216.2 282.4,216.2 293.5,216.2 304.7,214.9 315.8,214.9 327.0,212.3 338.2,211.1 349.3,209.8 360.5,208.5 371.6,208.5 382.8,207.2 394.0,207.2 405.1,204.7 416.3,200.9 427.4,194.5 438.6,192.0 449.8,183.0 460.9,176.7 472.1,172.8 483.2,167.7 494.4,166.5 505.6,156.2 516.7,144.8 527.9,133.3 539.0,124.4 550.2,112.9 561.4,98.9 572.5,73.4 583.7,49.1 594.8,19.8 606.0,16.0" fill="none" stroke="#109a4a" stroke-width="2"/>
+<line x1="405.1" x2="405.1" y1="16" y2="220" stroke="#c0392b" stroke-dasharray="4 3"/>
+<text x="402.1" y="216" text-anchor="end" fill="#c0392b" font-size="10">review</text>
+<line x1="516.7" x2="516.7" y1="16" y2="220" stroke="#c0392b" stroke-dasharray="4 3"/>
+<text x="513.7" y="216" text-anchor="end" fill="#c0392b" font-size="10">accept</text>
+<circle cx="315.8" cy="214.8" r="4" fill="none" stroke="#222" stroke-width="1.5"/>
+<text x="321.8" y="208.8" fill="#222" font-size="10">EER</text>
+<line x1="198" x2="218" y1="24" y2="24" stroke="#1f5fbf" stroke-width="2"/><text x="224" y="28" fill="#222">FAR: different animals scored at or above the threshold</text>
+<line x1="198" x2="218" y1="40" y2="40" stroke="#109a4a" stroke-width="2"/><text x="224" y="44" fill="#222">FRR: edited copies scored below the threshold</text>
+<text x="327" y="254" text-anchor="middle" fill="#222">decision threshold</text>
+</svg>

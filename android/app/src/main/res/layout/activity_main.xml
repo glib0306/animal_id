@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingLeft="14dp" android:paddingRight="14dp"
+        android:paddingTop="12dp" android:paddingBottom="12dp">
+
+        <!-- Brand bar -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/nav_bg"
+            android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp">
+            <ImageView android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/logo_bg"
+                android:src="@drawable/ic_logo" android:scaleType="centerInside" android:padding="5dp" android:contentDescription="ABIS" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10dp"
+                android:text="ABIS" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" />
+            <View android:layout_width="1dp" android:layout_height="30dp" android:layout_marginLeft="12dp" android:background="#3A6B5D" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp" android:text="Animal Biometric\nIdentification System"
+                android:textSize="13sp" android:textColor="#E2F3EC" />
+            <ImageButton android:id="@+id/btn_logout" android:layout_width="44dp" android:layout_height="44dp"
+                android:background="@drawable/round_btn" android:src="@drawable/ic_logout"
+                android:contentDescription="Sign out" />
+        </LinearLayout>
+
+        <!-- Welcome hero -->
+        <FrameLayout android:layout_width="match_parent" android:layout_height="168dp" android:layout_marginTop="12dp">
+            <ImageView android:id="@+id/banner" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:background="@drawable/photo_bg" android:scaleType="centerCrop" android:src="@drawable/banner_farm"
+                android:scaleX="-1" android:importantForAccessibility="no" />
+            <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/scrim" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="16dp">
+                <TextView android:id="@+id/greeting" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Welcome to ABIS" android:textSize="25sp" android:textStyle="bold|italic" android:textColor="#FFFFFF"
+                    android:shadowColor="#000000" android:shadowRadius="6" />
+                <TextView android:id="@+id/who" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:maxWidth="250dp" android:textSize="14.5sp" android:textColor="#F0FFF8"
+                    android:maxLines="2" android:ellipsize="end" android:shadowColor="#000000" android:shadowRadius="5" />
+                <TextView android:id="@+id/conn_chip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:background="@drawable/chip_ok" android:paddingLeft="10dp"
+                    android:paddingRight="12dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+                    android:drawableLeft="@drawable/ic_wifi" android:drawablePadding="6dp"
+                    android:text="Offline mode · local" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/ok" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Featured action -->
+        <LinearLayout android:id="@+id/btn_identify" android:layout_width="match_parent" android:layout_height="118dp"
+            android:layout_marginTop="12dp" android:background="@drawable/hero_tile" android:orientation="horizontal"
+            android:gravity="center_vertical" android:paddingLeft="18dp" android:paddingRight="14dp"
+            android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="76dp" android:layout_height="76dp" android:src="@drawable/ic_scan"
+                android:tint="@color/accentLight" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:orientation="vertical" android:layout_marginLeft="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Live\nIdentification"
+                    android:textSize="21sp" android:textStyle="bold" android:textColor="#FFFFFF" android:lineSpacingMultiplier="0.95" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="AI Scan" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/accentLight" />
+            </LinearLayout>
+            <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_chevron"
+                android:background="@drawable/pill_btn" android:padding="8dp" android:importantForAccessibility="no" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="6dp" android:layout_marginLeft="-5dp" android:layout_marginRight="-5dp">
+            <LinearLayout android:id="@+id/btn_animals" style="@style/TileBox" android:background="@drawable/tile_blue">
+                <ImageView style="@style/TileIcon" android:src="@drawable/ic_cow" />
+                <TextView style="@style/TileText" android:text="Animal\nRegistry" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/btn_register" style="@style/TileBox" android:background="@drawable/tile_violet">
+                <ImageView style="@style/TileIcon" android:src="@drawable/ic_register" />
+                <TextView style="@style/TileText" android:text="Register\nAnimal" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/btn_observation" style="@style/TileBox" android:background="@drawable/tile_teal">
+                <ImageView style="@style/TileIcon" android:src="@drawable/ic_observation" />
+                <TextView style="@style/TileText" android:text="Record\nObservation" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginLeft="-5dp" android:layout_marginRight="-5dp">
+            <LinearLayout android:id="@+id/btn_reports" style="@style/TileBox" android:background="@drawable/tile_amber">
+                <ImageView style="@style/TileIcon" android:src="@drawable/ic_reports" />
+                <TextView style="@style/TileText" android:text="Reports &amp;\nAnalytics" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/btn_queue" style="@style/TileBox" android:background="@drawable/tile_green">
+                <ImageView style="@style/TileIcon" android:src="@drawable/ic_sync" />
+                <TextView style="@style/TileText" android:text="Data\nSync" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/btn_settings" style="@style/TileBox" android:background="@drawable/tile_blue">
+                <ImageView style="@style/TileIcon" android:src="@drawable/ic_settings" />
+                <TextView style="@style/TileText" android:text="System\nSettings" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Herd at a glance (from the server, kept for offline use) -->
+        <LinearLayout style="@style/Card" android:background="@drawable/card_ok" android:orientation="vertical" android:layout_marginTop="8dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_cow" android:tint="#5EEAD4" android:importantForAccessibility="no" />
+                <TextView style="@style/StatLabel" android:layout_marginTop="4dp" android:text="Total animals" />
+                <TextView android:id="@+id/stat_reg" style="@style/StatValue" android:textColor="#FFFFFF" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_scan" android:tint="#4FD468" android:importantForAccessibility="no" />
+                <TextView style="@style/StatLabel" android:layout_marginTop="4dp" android:text="Today's IDs" />
+                <TextView android:id="@+id/stat_today" style="@style/StatValue" android:textColor="#FFFFFF" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_unknown" android:tint="#FBB315" android:importantForAccessibility="no" />
+                <TextView style="@style/StatLabel" android:layout_marginTop="4dp" android:text="Unknown" />
+                <TextView android:id="@+id/stat_unk" style="@style/StatValue" android:textColor="#FFFFFF" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_photo" android:tint="#B7A6FF" android:importantForAccessibility="no" />
+                <TextView style="@style/StatLabel" android:layout_marginTop="4dp" android:text="Enrolled" />
+                <TextView android:id="@+id/stat_enr" style="@style/StatValue" android:textColor="#FFFFFF" />
+            </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/stats_note" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:gravity="center" android:textSize="11.5sp" android:textColor="@color/muted" />
+        </LinearLayout>
+
+        <!-- Connection detail: changes colour and text with the real state -->
+        <LinearLayout android:id="@+id/conn_card" style="@style/Card" android:orientation="horizontal"
+            android:gravity="top">
+            <ImageView android:id="@+id/conn_icon" android:layout_width="28dp" android:layout_height="28dp"
+                android:src="@drawable/ic_wifi" android:tint="@color/muted" android:contentDescription="Connection" />
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:orientation="vertical" android:layout_marginLeft="12dp">
+                <TextView android:id="@+id/conn_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Checking connection…" android:textStyle="bold" android:textSize="15sp" android:textColor="@color/ink" />
+                <TextView android:id="@+id/server_state" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:textSize="12.5sp" android:textColor="@color/muted"
+                    android:lineSpacingExtra="2dp" />
+                <TextView android:id="@+id/queue_state" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:textSize="12.5sp" android:textColor="@color/muted" />
+                <Button android:id="@+id/btn_retry" style="@style/SecondaryButton" android:layout_width="wrap_content"
+                    android:layout_height="40dp" android:minHeight="40dp" android:layout_marginTop="10dp" android:text="Retry now"
+                    android:paddingLeft="18dp" android:paddingRight="18dp" android:textSize="13sp" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Latest identification, with the real photo -->
+        <LinearLayout android:id="@+id/latest_card" style="@style/Card" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Latest identification" android:textStyle="bold" android:textSize="15sp" android:textColor="@color/ink" />
+            <ImageView android:id="@+id/latest_photo" android:layout_width="match_parent" android:layout_height="190dp"
+                android:layout_marginTop="10dp" android:background="@drawable/photo_bg" android:scaleType="centerCrop"
+                android:contentDescription="Photo of the latest identification" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp">
+                <TextView android:id="@+id/latest_title" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold"
+                    android:textColor="@color/ink" android:singleLine="true" android:ellipsize="end" />
+                <TextView android:id="@+id/latest_result" style="@style/Pill" />
+            </LinearLayout>
+            <TextView android:id="@+id/latest_meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textSize="13sp" android:textColor="@color/muted" />
+        </LinearLayout>
+
+        <!-- Recently identified animals, as photos -->
+        <LinearLayout android:id="@+id/recent_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="14dp" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Recently seen" android:textStyle="bold" android:textSize="15sp" android:textColor="@color/ink" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:scrollbars="none">
+                <LinearLayout android:id="@+id/recent_strip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
+<include layout="@layout/nav_bar" />
+</LinearLayout>

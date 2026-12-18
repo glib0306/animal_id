@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An offline, open-set biometric identification system for multi-species livestock</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html { font-size: 11pt; }
+  .ptitle { font-size: 19pt; margin: 0 0 10pt; }
+  .authors { font-size: 11.5pt; margin-bottom: 4pt; }
+  .affil { font-size: 9.5pt; color: #333; margin-bottom: 12pt; }
+  .abstract { border-top: 1.5px solid #0d2b55; border-bottom: 1.5px solid #0d2b55; padding: 8pt 0; margin-bottom: 10pt; }
+  .abstract p { font-size: 10.3pt; }
+  .kw { font-size: 10pt; }
+  h2 { font-size: 13.5pt; }
+  h3 { font-size: 11.5pt; }
+  .decl h3 { font-size: 10.5pt; margin: 8pt 0 2pt; }
+  .decl p { font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<h1 class="ptitle">An offline, open-set biometric identification system for multi-species livestock: design and baseline evaluation</h1>
+<div class="authors"><span class="placeholder">[Author 1]</span><sup>a,*</sup>, <span class="placeholder">[Author 2]</span><sup>a</sup></div>
+<div class="affil"><sup>a</sup> <span class="placeholder">[Department, University, City, Country]</span><br><sup>*</sup> Corresponding author: <span class="placeholder">[e-mail]</span></div>
+
+<div class="abstract">
+<p><b>Abstract.</b> <!--ABSTRACT--></p>
+<p class="kw"><b>Keywords:</b> animal biometrics; livestock identification; open-set recognition; deep metric embedding; offline systems; precision livestock farming</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p>Livestock records depend on identity. Ear tags and RFID transponders are the standard identifiers, yet they are lost, damaged or swapped, and the record of an animal that loses its tag becomes unreliable (Awad, 2016). Animal biometrics, the use of an animal's own appearance as an identifier (Kühl and Burghardt, 2013), avoids these failures. Deep networks have made it accurate for single species: muzzle patterns identify cattle (Kumar et al., 2018), coat patterns identify Holstein Friesians (Andrew et al., 2017, 2021) and faces identify pigs (Hansen et al., 2018).</p>
+<p>Two problems stand between such results and farm use. The first is that published systems are usually evaluated in a closed set, where every query animal is known. A real herd changes constantly, and a classifier forced to choose among known animals gives wrong answers with high confidence when it meets a new one (Scheirer et al., 2013). The second is infrastructure. Many farms that would benefit most have no reliable internet and run old computers, which rules out cloud inference and most modern software stacks.</p>
+<p>This paper describes ABIS, a complete identification system built for those conditions, and evaluates its baseline recognition pipeline. ABIS runs on a single Windows 7 computer and Android 6 phones on the farm's local network. Its contribution is less a new network than the decision logic and the surrounding system: open-set decisions with a review band and a margin test, quality-controlled enrollment, automatic grouping of unknown animals, and accuracy figures computed only from human-verified results. Because no field dataset of repeated photographs of the same animals was available, the evaluation measures what can be measured honestly with public data: how strongly the baseline separates distinct animals, how stable it is under photographic change, and how the decision rule behaves on unseen animals.</p>
+
+<h2>2. Related work</h2>
+<p>Awad (2016) reviews cattle identification from mechanical marks to biometrics and argues that biometric traits avoid the loss and fraud problems of tags. Kumar et al. (2018) reported high accuracy for cattle muzzle images with deep networks, and Andrew et al. (2021) showed that metric learning lets a Holstein Friesian identifier add new individuals without retraining. Hansen et al. (2018) applied face recognition networks to pigs on farm. In wildlife, Schneider et al. (2019) found that re-identification studies rarely address new individuals or deployment. The embedding approach used in these works descends from FaceNet (Schroff et al., 2015) and margin-based losses such as ArcFace (Deng et al., 2019), and the evaluation conventions follow person re-identification (Ye et al., 2021) and the biometric testing standard ISO/IEC 19795-1. Open-set recognition was formalised by Scheirer et al. (2013).</p>
+<p>The present work differs in scope. It treats a recognition model as a replaceable component and studies the system that makes a weak model safe to use: what the farm sees when the model is unsure, and how the system collects the verified results needed to measure and improve accuracy.</p>
+
+<h2>3. System design</h2>
+<h3>3.1 Architecture and constraints</h3>
+<p>ABIS has a stateless AI engine (Python 3.7, PyTorch 1.13 on CPU), a server that owns all data and decisions (Node.js 12, SQLite in write-ahead mode), a Windows desktop client (Electron 22.3) and an Android client (API level 23). These versions are the newest that run on the target platforms. All services listen on the loopback interface by default, model weights are stored locally with SHA-256 checksums, and no component contacts the internet. The engine returns quality measures, detections and embedding vectors. The server stores each vector with its model version and never compares vectors from different versions, so the model can be replaced without changing the data model.</p>
+
+<h3>3.2 Recognition pipeline</h3>
+<p>A photo first passes a quality gate (shorter side at least 160 px, variance of the Laplacian at least 60, mean brightness 35 to 225) and a 64-bit difference hash is computed for duplicate checks. A Faster R-CNN detector with a MobileNetV3-Large FPN backbone (Ren et al., 2015; Howard et al., 2019), trained on COCO (Lin et al., 2014), finds animals with a score of at least 0.5. COCO classes map to candidate species, for example cow to cattle or buffalo and sheep to sheep or goat; species without a COCO class (pig, rabbit, camel) depend on the operator's species choice. Each detection is cropped with an 8% margin and embedded by an ImageNet-trained ResNet-50 (He et al., 2016; Deng et al., 2009). The 2048-dimensional output is averaged with that of the mirrored crop and normalised to unit length. This embedder was never trained to separate individuals; it is a baseline that lets the system be deployed and collect data before a species-specific model exists.</p>
+
+<h3>3.3 Open-set decision rule</h3>
+<p>The gallery is searched by exact cosine similarity within the species and trait. With <i>s</i><sub>1</sub> the best score, <i>s</i><sub>2</sub> the best score of a different animal, and per-species thresholds <i>T</i><sub>a</sub> = 0.92, <i>T</i><sub>r</sub> = 0.82 and margin <i>m</i> = 0.03, a result is <i>confirmed</i> if <i>s</i><sub>1</sub> &#8805; <i>T</i><sub>a</sub> and <i>s</i><sub>1</sub> &#8722; <i>s</i><sub>2</sub> &#8805; <i>m</i>, <i>uncertain</i> if <i>s</i><sub>1</sub> &#8805; <i>T</i><sub>r</sub>, and <i>unknown</i> otherwise. Only confirmed results create sightings. Uncertain results wait for a person. Unknown results are matched against open unknown records at <i>T</i><sub>a</sub>, so repeated sightings of one new animal accumulate in one temporary record, which a person registers, links to an existing animal or dismisses.</p>
+<p>Enrollment uses the same rule in reverse: a reference photo that would be confirmed as a different registered animal is refused as a possible duplicate registration unless a supervisor overrides it. Every verification by an operator is stored, and FAR, FRR, Rank-1 accuracy and unknown rejection are reported only from these verified events. The system therefore never displays an accuracy figure it has not measured.</p>
+
+<h3>3.4 Field and integration features</h3>
+<p>The Android client keeps a local copy of the registry and queues registrations, identifications and observations when the network drops; each queued item carries a client reference that the server treats as idempotent. A trigger-based change feed, signed webhooks and a file exchange folder connect ABIS to farm ERP systems, and a connector for a livestock information system uses an ABIS photo match as supporting evidence next to an RFID reading. Backups contain the database, photos and model manifest with per-file SHA-256 hashes and are verified on creation.</p>
+
+<h2>4. Evaluation method</h2>
+<p>A valid estimate of individual identification accuracy needs repeated photographs of the same animals across days. Lacking such data, we designed an evaluation in three parts, using photographs of distinct animals from Wikimedia Commons under public-domain, CC0, CC BY and CC BY-SA licences. Photos were collected per species and breed, first through the Commons search and, when that service was overloaded, from breed categories. Landscape JPEG files at least 640 px wide were kept, and illustrations, food and museum objects were excluded by title. Collection stopped at 181 photographs (103 cattle, 25 goats, 18 buffalo, 15 chickens, 6 ducks, 5 donkeys, 4 camels, 4 geese, 1 horse). Each photo is treated as a different individual.</p>
+<p><b>Impostor distribution.</b> Every photo was processed by the unchanged ABIS engine with the body trait. Photos with exactly one detected animal were kept; a near-duplicate check (dHash distance &#8804; 6) found no repeated pictures among them. All same-species pairs give impostor scores, the comparisons the gallery search actually makes.</p>
+<p><b>Perturbation-genuine distribution.</b> For each kept photo, three edited copies were made: two random edits from crop (85 to 93%), lighting, rotation (5 or 8 degrees), Gaussian blur (radius 1.5) and JPEG compression (quality 40), and one combined edit of all five at milder settings. The similarity between the original and the copy is a genuine score. Because the copy shares pose and background with the original, these scores are an upper bound on what real repeat photographs would give.</p>
+<p><b>Open-set simulation.</b> With a fixed seed, 70% of the animals form a one-photo gallery. Edited copies of gallery animals are known-animal queries; photos of the remaining 30% are unseen-animal queries. Each query is decided by the rule in Section 3.3 within its species.</p>
+<p>FAR, FRR and the equal error rate follow ISO/IEC 19795-1. All code ran on a laptop CPU (Intel Core i5-10210U, 32 GB memory, no GPU) with the same model files the system ships with, and a fixed random seed.</p>
+
+<!--RESULTS-->
+
+<h2>6. Discussion</h2>
+<!--DISCUSSION-->
+
+<h2>7. Conclusions</h2>
+<!--CONCLUSION-->
+
+<div class="decl">
+<h2>Declarations</h2>
+<h3>Funding</h3><p><span class="placeholder">[Funding sources, or "This research received no external funding."]</span></p>
+<h3>Competing interests</h3><p><span class="placeholder">[The authors declare no competing interests.]</span></p>
+<h3>Data availability</h3><p>The evaluation photographs are publicly available on Wikimedia Commons; the list of files with authors and licences, and the evaluation scripts, are available from the corresponding author. <span class="placeholder">[Or give a repository link.]</span></p>
+<h3>Use of AI tools</h3><p><span class="placeholder">[State how AI assistants were used in software development and in drafting this manuscript, as required by the target journal. Authors remain responsible for all content.]</span></p>
+<h3>Author contributions (CRediT)</h3><p><span class="placeholder">[Author 1: Conceptualization, Software, Investigation, Writing - original draft. Author 2: Supervision, Writing - review and editing.]</span></p>
+</div>
+
+<div class="refs">
+<h2>References</h2>
+<p>Andrew, W., Greatwood, C., Burghardt, T., 2017. Visual localisation and individual identification of Holstein Friesian cattle via deep learning. In: Proc. IEEE Int. Conf. Computer Vision Workshops (ICCVW), pp. 2850-2859.</p>
+<p>Andrew, W., Gao, J., Mullan, S., Campbell, N., Dowsey, A.W., Burghardt, T., 2021. Visual identification of individual Holstein-Friesian cattle via deep metric learning. Comput. Electron. Agric. 185, 106133.</p>
+<p>Awad, A.I., 2016. From classical methods to animal biometrics: A review on cattle identification and tracking. Comput. Electron. Agric. 123, 423-435.</p>
+<p>Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., Fei-Fei, L., 2009. ImageNet: A large-scale hierarchical image database. In: Proc. IEEE CVPR, pp. 248-255.</p>
+<p>Deng, J., Guo, J., Xue, N., Zafeiriou, S., 2019. ArcFace: Additive angular margin loss for deep face recognition. In: Proc. IEEE/CVF CVPR, pp. 4690-4699.</p>
+<p>Hansen, M.F., Smith, M.L., Smith, L.N., Salter, M.G., Baxter, E.M., Farish, M., Grieve, B., 2018. Towards on-farm pig face recognition using convolutional neural networks. Comput. Ind. 98, 145-152.</p>
+<p>He, K., Zhang, X., Ren, S., Sun, J., 2016. Deep residual learning for image recognition. In: Proc. IEEE CVPR, pp. 770-778.</p>
+<p>Howard, A., Sandler, M., Chu, G., Chen, L.-C., Chen, B., Tan, M., Wang, W., Zhu, Y., Pang, R., Vasudevan, V., Le, Q.V., Adam, H., 2019. Searching for MobileNetV3. In: Proc. IEEE/CVF ICCV, pp. 1314-1324.</p>
+<p>ISO/IEC 19795-1:2021. Information technology - Biometric performance testing and reporting - Part 1: Principles and framework. ISO, Geneva.</p>
+<p>Kühl, H.S., Burghardt, T., 2013. Animal biometrics: quantifying and detecting phenotypic appearance. Trends Ecol. Evol. 28 (7), 432-441.</p>
+<p>Kumar, S., Pandey, A., Satwik, K.S.R., Kumar, S., Singh, S.K., Singh, A.K., Mohan, A., 2018. Deep learning framework for recognition of cattle using muzzle point image pattern. Measurement 116, 1-17.</p>
+<p>Lin, T.-Y., Maire, M., Belongie, S., Hays, J., Perona, P., Ramanan, D., Dollár, P., Zitnick, C.L., 2014. Microsoft COCO: Common objects in context. In: Proc. ECCV, pp. 740-755.</p>
+<p>Ren, S., He, K., Girshick, R., Sun, J., 2015. Faster R-CNN: Towards real-time object detection with region proposal networks. In: Adv. Neural Inf. Process. Syst. 28, pp. 91-99.</p>
+<p>Scheirer, W.J., de Rezende Rocha, A., Sapkota, A., Boult, T.E., 2013. Toward open set recognition. IEEE Trans. Pattern Anal. Mach. Intell. 35 (7), 1757-1772.</p>
+<p>Schneider, S., Taylor, G.W., Linquist, S., Kremer, S.C., 2019. Past, present and future approaches using computer vision for animal re-identification from camera trap data. Methods Ecol. Evol. 10 (4), 461-470.</p>
+<p>Schroff, F., Kalenichenko, D., Philbin, J., 2015. FaceNet: A unified embedding for face recognition and clustering. In: Proc. IEEE CVPR, pp. 815-823.</p>
+<p>Ye, M., Shen, J., Lin, G., Xiang, T., Shao, L., Hoi, S.C.H., 2021. Deep learning for person re-identification: A survey and outlook. IEEE Trans. Pattern Anal. Mach. Intell. 44 (6), 2872-2893.</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "abis-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ABIS desktop shell (Electron window around the local server UI)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "node build-exe.js"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "rcedit": "3.1.0"
+  }
+}

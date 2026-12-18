@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom navigation shared by the main screens (BaseActivity.setupNav marks the current one). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_bar" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginLeft="10dp" android:layout_marginRight="10dp" android:layout_marginBottom="8dp"
+    android:layout_marginTop="4dp" android:background="@drawable/nav_bg" android:orientation="horizontal" android:padding="6dp">
+    <LinearLayout android:id="@+id/nav_home" style="@style/NavItem">
+        <ImageView style="@style/NavIcon" android:src="@drawable/ic_home" />
+        <TextView style="@style/NavLabel" android:text="Dashboard" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/nav_animals" style="@style/NavItem">
+        <ImageView style="@style/NavIcon" android:src="@drawable/ic_cow" />
+        <TextView style="@style/NavLabel" android:text="Animals" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/nav_identify" style="@style/NavItem">
+        <ImageView style="@style/NavIcon" android:src="@drawable/ic_scan" />
+        <TextView style="@style/NavLabel" android:text="Identify" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/nav_reports" style="@style/NavItem">
+        <ImageView style="@style/NavIcon" android:src="@drawable/ic_reports" />
+        <TextView style="@style/NavLabel" android:text="Reports" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/nav_settings" style="@style/NavItem">
+        <ImageView style="@style/NavIcon" android:src="@drawable/ic_settings" />
+        <TextView style="@style/NavLabel" android:text="Settings" />
+    </LinearLayout>
+</LinearLayout>

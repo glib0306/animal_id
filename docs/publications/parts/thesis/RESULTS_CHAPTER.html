@@ -1,0 +1,86 @@
+<!-- ===================================================================== -->
+<section class="chapter">
+<h1>6 Results</h1>
+
+<h2>6.1 Detection and photo acceptance</h2>
+<p>Of the {{int:photos_downloaded}} photographs, {{int:photos_used}} showed exactly one detected animal and went on to the comparison experiments. Table 6.1 shows where the others went. The main cause was not poor detection but the photos themselves: Commons pictures of farm animals usually show a herd or a flock, and ABIS refuses those for enrollment by design. Only one photo failed the quality gate. The images were taken by people who wanted a good picture, which a hurried photo in a dark barn is not, so this result says little about field conditions.</p>
+
+<table>
+<caption>Table 6.1. Outcome of processing each photo with the body trait</caption>
+<tr><th>Species</th><th class="n">Photos</th><th class="n">One animal</th><th class="n">Several animals</th><th class="n">No animal</th><th class="n">Failed quality</th><th>COCO class of accepted photos</th></tr>
+<tr><td>Cattle</td><td class="n">103</td><td class="n">38</td><td class="n">60</td><td class="n">5</td><td class="n">0</td><td>cow 36, sheep 1, horse 1</td></tr>
+<tr><td>Goat</td><td class="n">25</td><td class="n">7</td><td class="n">16</td><td class="n">2</td><td class="n">0</td><td>sheep 4, horse 2, cow 1</td></tr>
+<tr><td>Buffalo</td><td class="n">18</td><td class="n">7</td><td class="n">9</td><td class="n">2</td><td class="n">0</td><td>cow 7</td></tr>
+<tr><td>Chicken</td><td class="n">15</td><td class="n">7</td><td class="n">4</td><td class="n">4</td><td class="n">0</td><td>bird 7</td></tr>
+<tr><td>Duck</td><td class="n">6</td><td class="n">1</td><td class="n">5</td><td class="n">0</td><td class="n">0</td><td>bird 1</td></tr>
+<tr><td>Donkey</td><td class="n">5</td><td class="n">2</td><td class="n">3</td><td class="n">0</td><td class="n">0</td><td>horse 1, cow 1</td></tr>
+<tr><td>Camel</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td>horse 2, dog 1</td></tr>
+<tr><td>Goose</td><td class="n">4</td><td class="n">0</td><td class="n">3</td><td class="n">0</td><td class="n">1</td><td>none</td></tr>
+<tr><td>Horse</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td>none</td></tr>
+<tr><th>Total</th><th class="n">181</th><th class="n">65</th><th class="n">102</th><th class="n">13</th><th class="n">1</th><th></th></tr>
+</table>
+
+<p>The last column confirms the limitation discussed in Section 2.4. The detector found the animal in most accepted photos, but its class was often wrong for species that COCO does not contain. Goats came out as sheep, horses or cows, and one camel was labelled a dog. Since ABIS uses the detector class only as a hint and searches within the species the operator selected, these errors do not change who an animal is matched against. They do show why the species should be chosen by a person when the farm keeps several species.</p>
+<p>Processing one photo, from decoding to embedding, took {{f2:time_s.mean}} s on average (median {{f2:time_s.p50}} s, 95th percentile {{f2:time_s.p95}} s). These times include the first call that loads the models, and the CPU was shared with the running ABIS services for part of the run, so they are an upper estimate for this laptop. They still sit close to the 3 second target of the SRS and suggest that a faster processor, or a smaller detector, is needed for comfortable use at a gate.</p>
+
+<h2>6.2 Similarity between different animals</h2>
+<p>The {{int:photos_used}} accepted photos give {{int:impostor_same_species.n}} pairs of different animals of the same species, {{int:impostor_cross_species.n}} cross-species pairs and, from the edited copies, {{int:genuine_all.n}} genuine pairs. Cattle provide 703 of the same-species pairs, so the impostor results below are mostly a statement about cattle.</p>
+<p>Same-species impostor scores had a mean of {{f3:impostor_same_species.mean}}, a 95th percentile of {{f3:impostor_same_species.p95}} and a maximum of {{f3:impostor_same_species.max}} (Figure 6.1). No pair reached the review threshold of 0.82, so none would have been offered to an operator as a possible match, let alone confirmed. Different species scored lower again (mean {{f3:impostor_cross_species.mean}}, maximum {{f3:impostor_cross_species.max}}). With zero false acceptances in {{int:impostor_same_species.n}} trials, the rule of three gives an approximate 95% upper bound of 0.39% on the false acceptance rate at either threshold for this kind of data.</p>
+
+<figure>
+<img src="img/scores.svg" alt="" style="border:0;width:100%">
+<figcaption>Figure 6.1. Cosine similarity of different animals of the same species (blue) and of edited copies of the same photo (green), as a share of each set. The dashed lines are the default review and accept thresholds.</figcaption>
+</figure>
+
+<p>This result needs a careful reading. Two Commons photos of different cows almost always differ in more than the cow: the field, the light, the camera and the framing all change. A generic ImageNet embedder responds to all of these, so part of the separation in Figure 6.1 comes from the scene and not from the animal. On a farm, where one camera photographs every cow in the same crush against the same wall, different animals will look much more alike to this model. The impostor scores here are therefore a lower estimate of what a single farm would see.</p>
+
+<h2>6.3 Stability under photographic change</h2>
+<p>Table 6.2 shows the similarity between each photo and its edited copies. Crops and lighting changes hardly moved the embedding (mean 0.97). Rotation and strong compression cost a little more. Blur was the most damaging single change, with a mean of 0.87 and a lowest value of 0.62, and the combined edit had a mean of 0.86. For {{int:failure_to_acquire.blur}} of the blurred copies and {{int:failure_to_acquire.combined}} of the combined copies the detector no longer found exactly one animal, and these count as failures to acquire, outside the genuine scores. In total, 35 of 195 edited copies (17.9%) were lost this way.</p>
+
+<table>
+<caption>Table 6.2. Similarity between an accepted photo and its edited copy</caption>
+<tr><th>Edit</th><th class="n">Pairs</th><th class="n">Mean</th><th class="n">5th percentile</th><th class="n">Minimum</th><th class="n">Failure to acquire</th></tr>
+<tr><td>Crop 85 to 93%</td><td class="n">{{int:genuine.crop.n}}</td><td class="n">{{f3:genuine.crop.mean}}</td><td class="n">{{f3:genuine.crop.p05}}</td><td class="n">{{f3:genuine.crop.min}}</td><td class="n">{{int:failure_to_acquire.crop}}</td></tr>
+<tr><td>Lighting</td><td class="n">{{int:genuine.light.n}}</td><td class="n">{{f3:genuine.light.mean}}</td><td class="n">{{f3:genuine.light.p05}}</td><td class="n">{{f3:genuine.light.min}}</td><td class="n">{{int:failure_to_acquire.light}}</td></tr>
+<tr><td>Rotation 5 to 8°</td><td class="n">{{int:genuine.rotate.n}}</td><td class="n">{{f3:genuine.rotate.mean}}</td><td class="n">{{f3:genuine.rotate.p05}}</td><td class="n">{{f3:genuine.rotate.min}}</td><td class="n">{{int:failure_to_acquire.rotate}}</td></tr>
+<tr><td>JPEG quality 40</td><td class="n">{{int:genuine.jpeg.n}}</td><td class="n">{{f3:genuine.jpeg.mean}}</td><td class="n">{{f3:genuine.jpeg.p05}}</td><td class="n">{{f3:genuine.jpeg.min}}</td><td class="n">{{int:failure_to_acquire.jpeg}}</td></tr>
+<tr><td>Gaussian blur 1.5</td><td class="n">{{int:genuine.blur.n}}</td><td class="n">{{f3:genuine.blur.mean}}</td><td class="n">{{f3:genuine.blur.p05}}</td><td class="n">{{f3:genuine.blur.min}}</td><td class="n">{{int:failure_to_acquire.blur}}</td></tr>
+<tr><td>Combined</td><td class="n">{{int:genuine.combined.n}}</td><td class="n">{{f3:genuine.combined.mean}}</td><td class="n">{{f3:genuine.combined.p05}}</td><td class="n">{{f3:genuine.combined.min}}</td><td class="n">{{int:failure_to_acquire.combined}}</td></tr>
+<tr><th>All</th><th class="n">{{int:genuine_all.n}}</th><th class="n">{{f3:genuine_all.mean}}</th><th class="n">{{f3:genuine_all.p05}}</th><th class="n">{{f3:genuine_all.min}}</th><th class="n">35</th></tr>
+</table>
+
+<h2>6.4 Error rates and thresholds</h2>
+<p>Figure 6.2 combines the two score sets into error curves. At the default accept threshold of 0.92, the false acceptance rate is {{pct:far_at_accept}} and the false rejection rate is {{pct:frr_at_accept}}: more than a third of the edited copies would not be confirmed automatically. At the review threshold of 0.82, the false rejection rate falls to {{pct:frr_at_review}}, while the false acceptance rate stays at {{pct:far_at_review}}. The two curves cross at a threshold of {{f2:eer.t}}, where both rates are about {{pct:eer.frr}}.</p>
+
+<figure>
+<img src="img/farfrr.svg" alt="" style="border:0;width:100%">
+<figcaption>Figure 6.2. False acceptance rate (same-species impostor pairs) and false rejection rate (edited copies) against the decision threshold. The circle marks the equal error rate.</figcaption>
+</figure>
+
+<p>Read together with Section 6.2, the curves suggest that the default accept threshold is conservative for this data. That is the intended behaviour for a baseline model. A missed confirmation costs an operator a few seconds, while a wrong confirmation puts one animal's treatment on another animal's record. I would not lower the threshold on the strength of this experiment, because real repeat photographs score lower than edited copies and same-farm impostors score higher than Commons impostors. Both effects push the curves toward each other.</p>
+
+<h2>6.5 Open-set decision</h2>
+<p>In the simulation, 45 animals formed the gallery and 20 were held out. Table 6.3 shows the decisions. No query was confirmed as the wrong animal. Edited copies of gallery animals were confirmed in 67 of 110 cases (60.9%), sent to review in 36 (32.7%) and called unknown in 7 (6.4%). The correct animal was the top candidate in all 110 queries, so every review case would have shown the operator the right animal first. All 70 queries of held-out animals were called unknown, which is the correct outcome for an animal the system has never seen.</p>
+
+<table>
+<caption>Table 6.3. Open-set simulation with the ABIS decision rule and default thresholds</caption>
+<tr><th>Query</th><th class="n">Queries</th><th class="n">Confirmed, right</th><th class="n">Confirmed, wrong</th><th class="n">Uncertain</th><th class="n">Unknown</th><th class="n">Rank-1</th></tr>
+<tr><td>Edited copy of a gallery animal</td><td class="n">{{int:open_set_known.n}}</td><td class="n">{{int:open_set_known.confirmed_right}}</td><td class="n">{{int:open_set_known.confirmed_wrong}}</td><td class="n">{{int:open_set_known.uncertain}}</td><td class="n">{{int:open_set_known.unknown}}</td><td class="n">{{int:open_set_known.rank1}}</td></tr>
+<tr><td>Animal not in the gallery</td><td class="n">{{int:open_set_unseen.n}}</td><td class="n">n/a</td><td class="n">{{int:open_set_unseen.confirmed_wrong}}</td><td class="n">{{int:open_set_unseen.uncertain}}</td><td class="n">{{int:open_set_unseen.unknown}}</td><td class="n">n/a</td></tr>
+</table>
+
+<h2>6.6 The system in use</h2>
+<p>The same photographs were used to give the ABIS sample database real reference photos, through the normal enrollment interface with all its checks. Of 124 photos tried, 47 were accepted, one per animal, and 77 were refused: 70 because they showed two to five animals and 7 because no animal was found. As a check of the whole chain, an edited copy of one enrolled cow (cropped and brightened) was identified through the desktop interface. ABIS confirmed the right animal with a similarity of 0.976, ahead of the next animal at 0.734, and listed the other candidates with their photos. Every screen of the desktop application was also rendered against this database with no script errors. The one fault found, an error message when leaving the identification screen before a result arrived, was fixed.</p>
+
+<h2>6.7 Results against the requirements</h2>
+<p>Table 6.4 compares the SRS targets with what this work can and cannot show.</p>
+<table>
+<caption>Table 6.4. SRS targets and evidence from this evaluation</caption>
+<tr><th>SRS target</th><th>Evidence</th><th>Status</th></tr>
+<tr><td>Individual identification 95%</td><td>Rank-1 was 100% and automatic confirmation 60.9% on edited copies, an easy upper-bound case</td><td>Not measured; needs repeat photos of the same animals</td></tr>
+<tr><td>Unknown rejection 95%</td><td>70 of 70 unseen-animal queries called unknown; no impostor pair above 0.82</td><td>Met on Commons data; same-farm data needed</td></tr>
+<tr><td>Species classification 95%</td><td>COCO detector misnames goats, camels and donkeys; the operator chooses the species</td><td>Not met by the detector; handled by design</td></tr>
+<tr><td>Enrollment acceptance 90%</td><td>36% of web photos accepted, mostly because they show herds</td><td>Not measured on photos taken for enrollment</td></tr>
+<tr><td>Response under 3 s</td><td>Mean {{f2:time_s.mean}} s, 95th percentile {{f2:time_s.p95}} s for the AI step on a shared laptop CPU</td><td>Borderline</td></tr>
+</table>
+</section>

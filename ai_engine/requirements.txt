@@ -1,0 +1,17 @@
+# ABIS AI engine - Python 3.7 (64-bit), CPU only. Versions are pinned; do not upgrade.
+# torch/torchvision CPU wheels: pip install -f https://download.pytorch.org/whl/torch_stable.html
+torch==1.13.1+cpu
+torchvision==0.14.1+cpu
+numpy==1.21.6
+Pillow==9.5.0
+opencv-python-headless==4.5.5.64
+Flask==2.2.5
+Werkzeug==2.2.3
+Jinja2==3.1.6
+itsdangerous==2.1.2
+click==8.1.8
+MarkupSafe==2.1.5
+colorama==0.4.6
+importlib-metadata==6.7.0
+zipp==3.15.0
+typing-extensions==4.7.1

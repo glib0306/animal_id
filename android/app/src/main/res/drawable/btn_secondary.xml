@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+    <item>
+        <selector>
+            <item android:state_enabled="false">
+                <shape><corners android:radius="8dp" /><solid android:color="#0C221D" /><stroke android:width="1dp" android:color="#1C4A3E" /></shape>
+            </item>
+            <item>
+                <shape><corners android:radius="8dp" /><solid android:color="#102F28" /><stroke android:width="1dp" android:color="#24604F" /></shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

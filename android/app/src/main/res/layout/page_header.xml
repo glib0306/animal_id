@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screen header from the mockups: round back button, title, subtitle, optional action. Added by BaseActivity.header(). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_header" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="10dp" android:paddingBottom="6dp">
+    <ImageButton android:id="@+id/header_back" android:layout_width="46dp" android:layout_height="46dp"
+        android:background="@drawable/round_btn" android:src="@drawable/ic_back" android:contentDescription="Back" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_marginLeft="12dp">
+        <TextView android:id="@+id/header_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="22sp" android:textStyle="bold" android:textColor="#FFFFFF" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/header_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="13sp" android:textColor="#CFE7DD" android:maxLines="2" android:ellipsize="end" />
+    </LinearLayout>
+    <Button android:id="@+id/header_action" android:layout_width="wrap_content" android:layout_height="44dp"
+        android:minHeight="0dp" android:minWidth="0dp" android:layout_marginLeft="8dp" android:background="@drawable/pill_btn"
+        android:paddingLeft="14dp" android:paddingRight="16dp" android:drawablePadding="6dp" android:textSize="15sp"
+        android:visibility="gone" />
+</LinearLayout>

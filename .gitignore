@@ -1,0 +1,25 @@
+node_modules/
+data/
+models/*.pth
+models/*.onnx
+__pycache__/
+*.pyc
+*.log
+
+# build outputs and machine-specific files
+desktop/dist/
+desktop/abis-root.txt
+android/.gradle/
+android/**/build/
+android/build/
+android/local.properties
+.idea/
+*.iml
+docs/publications/_build_*
+*.pdf.tmp
+
+# databases never leave the farm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db

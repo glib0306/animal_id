@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filled, rounded input box; green outline while focused. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape>
+            <corners android:radius="12dp" />
+            <solid android:color="#0B231E" />
+            <stroke android:width="2dp" android:color="#2EE07A" />
+        </shape>
+    </item>
+    <item android:state_enabled="false">
+        <shape>
+            <corners android:radius="12dp" />
+            <solid android:color="#061512" />
+            <stroke android:width="1dp" android:color="#143A30" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <corners android:radius="12dp" />
+            <solid android:color="#0B231E" />
+            <stroke android:width="1dp" android:color="#1C4A3E" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- System Settings (mockup): what this phone is connected to and how it syncs. Only real values; nothing here is a placeholder. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingBottom="12dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="112dp">
+                <include layout="@layout/banner" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="right|center_vertical" android:layout_marginRight="12dp"
+                    android:orientation="vertical" android:gravity="center_horizontal">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/pill_btn"
+                        android:drawableLeft="@drawable/ic_settings" android:drawablePadding="6dp" android:paddingLeft="12dp"
+                        android:paddingRight="14dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                        android:text="ABIS" android:textSize="18sp" android:textStyle="bold" android:textColor="#FFFFFF" />
+                    <TextView android:id="@+id/version_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/accentLight"
+                        android:shadowColor="#000000" android:shadowRadius="4" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+                android:layout_marginLeft="-4dp" android:layout_marginRight="-4dp">
+                <LinearLayout android:id="@+id/t_sync" style="@style/SetTile" android:background="@drawable/nav_item_on">
+                    <ImageView style="@style/SetTileIcon" android:src="@drawable/ic_sync" />
+                    <TextView style="@style/SetTileText" android:text="Sync now" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t_queue" style="@style/SetTile">
+                    <ImageView style="@style/SetTileIcon" android:src="@drawable/ic_reports" android:rotation="90" />
+                    <TextView style="@style/SetTileText" android:text="Sync queue" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t_reports" style="@style/SetTile">
+                    <ImageView style="@style/SetTileIcon" android:src="@drawable/ic_reports" />
+                    <TextView style="@style/SetTileText" android:text="Reports" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t_logout" style="@style/SetTile">
+                    <ImageView style="@style/SetTileIcon" android:src="@drawable/ic_logout" />
+                    <TextView style="@style/SetTileText" android:text="Sign out" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+                <TextView style="@style/CardTitle" android:text="⚙  General" />
+                <LinearLayout android:id="@+id/general" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+                <TextView style="@style/CardTitle" android:text="⇄  Synchronization" />
+                <LinearLayout android:id="@+id/sync_box" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Card">
+                <TextView style="@style/CardTitle" android:text="ⓘ  System information" />
+                <LinearLayout android:id="@+id/system" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <include layout="@layout/nav_bar" />
+</LinearLayout>

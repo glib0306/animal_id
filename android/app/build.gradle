@@ -1,0 +1,37 @@
+apply plugin: 'com.android.application'
+
+android {
+    compileSdkVersion 28
+    buildToolsVersion '28.0.3'
+
+    defaultConfig {
+        applicationId 'org.abis.mobile'
+        minSdkVersion 23          // Android 6.0 (SRS 9.4)
+        targetSdkVersion 28
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+        encoding 'UTF-8'   // javac on Windows otherwise reads sources as cp1252
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    lintOptions {
+        abortOnError false
+    }
+}
+
+// No runtime libraries: the app uses only the Android 6 framework, so it builds offline
+// from the cached toolchain and has nothing to keep patched.
+dependencies {
+    testImplementation 'junit:junit:4.12'
+    testImplementation 'org.json:json:20180813'   // real org.json for JVM unit tests (Android ships its own)
+}

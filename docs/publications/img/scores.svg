@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="270" viewBox="0 0 620 270" font-family="Calibri, Segoe UI, sans-serif" font-size="11">
+<line x1="48" x2="606" y1="230.0" y2="230.0" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="234.0" text-anchor="end" fill="#222">0%</text>
+<line x1="48" x2="606" y1="187.2" y2="187.2" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="191.2" text-anchor="end" fill="#222">5%</text>
+<line x1="48" x2="606" y1="144.4" y2="144.4" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="148.4" text-anchor="end" fill="#222">10%</text>
+<line x1="48" x2="606" y1="101.6" y2="101.6" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="105.6" text-anchor="end" fill="#222">15%</text>
+<line x1="48" x2="606" y1="58.8" y2="58.8" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="62.8" text-anchor="end" fill="#222">20%</text>
+<line x1="48" x2="606" y1="16.0" y2="16.0" stroke="#d5dbe5" stroke-width="0.7"/>
+<text x="43" y="20.0" text-anchor="end" fill="#222">25%</text>
+<rect x="48.5" y="213.3" width="7.0" height="16.7" fill="#1f5fbf" opacity="0.85"/>
+<rect x="64.4" y="208.9" width="7.0" height="21.1" fill="#1f5fbf" opacity="0.85"/>
+<rect x="80.4" y="203.3" width="7.0" height="26.7" fill="#1f5fbf" opacity="0.85"/>
+<rect x="96.3" y="202.2" width="7.0" height="27.8" fill="#1f5fbf" opacity="0.85"/>
+<rect x="112.3" y="188.9" width="7.0" height="41.1" fill="#1f5fbf" opacity="0.85"/>
+<rect x="128.2" y="195.5" width="7.0" height="34.5" fill="#1f5fbf" opacity="0.85"/>
+<rect x="144.2" y="192.2" width="7.0" height="37.8" fill="#1f5fbf" opacity="0.85"/>
+<rect x="160.1" y="177.8" width="7.0" height="52.2" fill="#1f5fbf" opacity="0.85"/>
+<rect x="168.1" y="224.7" width="7.0" height="5.3" fill="#109a4a" opacity="0.85"/>
+<rect x="176.0" y="177.8" width="7.0" height="52.2" fill="#1f5fbf" opacity="0.85"/>
+<rect x="192.0" y="180.0" width="7.0" height="50.0" fill="#1f5fbf" opacity="0.85"/>
+<rect x="207.9" y="188.9" width="7.0" height="41.1" fill="#1f5fbf" opacity="0.85"/>
+<rect x="223.9" y="175.5" width="7.0" height="54.5" fill="#1f5fbf" opacity="0.85"/>
+<rect x="239.8" y="185.5" width="7.0" height="44.5" fill="#1f5fbf" opacity="0.85"/>
+<rect x="255.8" y="193.3" width="7.0" height="36.7" fill="#1f5fbf" opacity="0.85"/>
+<rect x="271.7" y="192.2" width="7.0" height="37.8" fill="#1f5fbf" opacity="0.85"/>
+<rect x="287.6" y="194.4" width="7.0" height="35.6" fill="#1f5fbf" opacity="0.85"/>
+<rect x="295.6" y="224.7" width="7.0" height="5.3" fill="#109a4a" opacity="0.85"/>
+<rect x="303.6" y="198.9" width="7.0" height="31.1" fill="#1f5fbf" opacity="0.85"/>
+<rect x="319.5" y="208.9" width="7.0" height="21.1" fill="#1f5fbf" opacity="0.85"/>
+<rect x="335.5" y="214.4" width="7.0" height="15.6" fill="#1f5fbf" opacity="0.85"/>
+<rect x="343.4" y="224.7" width="7.0" height="5.3" fill="#109a4a" opacity="0.85"/>
+<rect x="351.4" y="217.8" width="7.0" height="12.2" fill="#1f5fbf" opacity="0.85"/>
+<rect x="367.4" y="216.7" width="7.0" height="13.3" fill="#1f5fbf" opacity="0.85"/>
+<rect x="383.3" y="222.2" width="7.0" height="7.8" fill="#1f5fbf" opacity="0.85"/>
+<rect x="391.3" y="224.7" width="7.0" height="5.3" fill="#109a4a" opacity="0.85"/>
+<rect x="399.2" y="224.4" width="7.0" height="5.6" fill="#1f5fbf" opacity="0.85"/>
+<rect x="407.2" y="214.0" width="7.0" height="16.0" fill="#109a4a" opacity="0.85"/>
+<rect x="415.2" y="220.0" width="7.0" height="10.0" fill="#1f5fbf" opacity="0.85"/>
+<rect x="423.2" y="219.3" width="7.0" height="10.7" fill="#109a4a" opacity="0.85"/>
+<rect x="431.1" y="225.6" width="7.0" height="4.4" fill="#1f5fbf" opacity="0.85"/>
+<rect x="439.1" y="224.7" width="7.0" height="5.3" fill="#109a4a" opacity="0.85"/>
+<rect x="447.1" y="227.8" width="7.0" height="2.2" fill="#1f5fbf" opacity="0.85"/>
+<rect x="455.0" y="219.3" width="7.0" height="10.7" fill="#109a4a" opacity="0.85"/>
+<rect x="471.0" y="187.2" width="7.0" height="42.8" fill="#109a4a" opacity="0.85"/>
+<rect x="486.9" y="181.8" width="7.0" height="48.2" fill="#109a4a" opacity="0.85"/>
+<rect x="502.9" y="187.2" width="7.0" height="42.8" fill="#109a4a" opacity="0.85"/>
+<rect x="518.8" y="203.2" width="7.0" height="26.8" fill="#109a4a" opacity="0.85"/>
+<rect x="534.8" y="139.1" width="7.0" height="90.9" fill="#109a4a" opacity="0.85"/>
+<rect x="550.7" y="144.4" width="7.0" height="85.6" fill="#109a4a" opacity="0.85"/>
+<rect x="566.6" y="123.0" width="7.0" height="107.0" fill="#109a4a" opacity="0.85"/>
+<rect x="582.6" y="21.4" width="7.0" height="208.7" fill="#109a4a" opacity="0.85"/>
+<rect x="598.5" y="90.9" width="7.0" height="139.1" fill="#109a4a" opacity="0.85"/>
+<text x="48.0" y="245" text-anchor="middle" fill="#222">0.3</text>
+<text x="127.7" y="245" text-anchor="middle" fill="#222">0.4</text>
+<text x="207.4" y="245" text-anchor="middle" fill="#222">0.5</text>
+<text x="287.1" y="245" text-anchor="middle" fill="#222">0.6</text>
+<text x="366.9" y="245" text-anchor="middle" fill="#222">0.7</text>
+<text x="446.6" y="245" text-anchor="middle" fill="#222">0.8</text>
+<text x="526.3" y="245" text-anchor="middle" fill="#222">0.9</text>
+<text x="606.0" y="245" text-anchor="middle" fill="#222">1.0</text>
+<line x1="462.5" x2="462.5" y1="16" y2="230" stroke="#c0392b" stroke-dasharray="4 3"/>
+<text x="459.5" y="26" text-anchor="end" fill="#c0392b" font-size="10">review 0.82</text>
+<line x1="542.2" x2="542.2" y1="16" y2="230" stroke="#c0392b" stroke-dasharray="4 3"/>
+<text x="539.2" y="26" text-anchor="end" fill="#c0392b" font-size="10">accept 0.92</text>
+<text x="327" y="264" text-anchor="middle" fill="#222">cosine similarity</text>
+<rect x="56" y="18" width="10" height="10" fill="#1f5fbf"/><text x="70" y="27" fill="#222">different animals, same species (n = 770)</text>
+<rect x="56" y="34" width="10" height="10" fill="#109a4a"/><text x="70" y="43" fill="#222">edited copy of the same photo (n = 160)</text>
+</svg>

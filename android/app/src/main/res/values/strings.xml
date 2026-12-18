@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ABIS</string>
+    <string name="identify">Identify animal</string>
+    <string name="identify_with_abis">Identify with ABIS</string>
+    <string name="register">Register animal</string>
+    <string name="animals">Animals</string>
+    <string name="animal_profile">Animal profile</string>
+    <string name="observation">Record observation</string>
+    <string name="queue">Sync queue</string>
+    <string name="take_photo">Take photo</string>
+    <string name="pick_photo">From gallery</string>
+</resources>

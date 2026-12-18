@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABIS – Animal Biometric Identification System</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="login-view" class="login hidden">
+  <form id="login-form" class="card login-card">
+    <div class="brand-row"><span class="logo" data-icon="logo"></span><div><div class="brand-name">ABIS</div>
+      <div class="brand-sub">Animal Biometric Identification System</div></div></div>
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+    <p class="error" id="login-error"></p>
+    <p class="small muted">Runs offline on the farm network. No internet connection is used.</p>
+  </form>
+</div>
+
+<div id="app-view" class="shell hidden">
+  <nav class="side">
+    <div class="brand-row side-brand"><span class="logo" data-icon="logo"></span><div><div class="brand-name">ABIS</div>
+      <div class="brand-sub">Animal Biometric<br>Identification System</div></div></div>
+    <div class="nav">
+      <a href="#/dashboard" data-perm="animals.read" data-icon="dashboard">Dashboard</a>
+      <a href="#/identify" data-perm="identify.run" data-icon="identify">Live Identification</a>
+      <a href="#/animals" data-perm="animals.read" data-icon="animals">Animal Registry</a>
+      <a href="#/register" data-perm="animals.write" data-icon="register">Register Animal</a>
+      <a href="#/enroll" data-perm="enroll.write" data-icon="enroll">Biometric Enrollment</a>
+      <a href="#/unknowns" data-perm="animals.read" data-icon="unknowns">Unknown Animals</a>
+      <a href="#/tracking" data-perm="animals.read" data-icon="tracking">Animal Tracking</a>
+      <div class="nav-group">Devices and AI</div>
+      <a href="#/cameras" data-perm="animals.read" data-icon="cameras">Camera &amp; Devices</a>
+      <a href="#/models" data-perm="animals.read" data-icon="models">AI Model Management</a>
+      <a href="#/reports" data-perm="reports.read" data-icon="reports">Reports &amp; Analytics</a>
+      <div class="nav-group">Administration</div>
+      <a href="#/users" data-perm="users.manage" data-icon="users">User Management</a>
+      <a href="#/backup" data-perm="backup.manage" data-icon="backup">Backup &amp; Restore</a>
+      <a href="#/integrations" data-perm="integrations.manage" data-icon="integrations">ERP Integration</a>
+      <a href="#/settings" data-perm="species.manage" data-icon="settings">System Settings</a>
+    </div>
+    <div class="net" id="net" title="ABIS works only on the local network. Live updates come over a local WebSocket.">
+      <span data-icon="wifi"></span><div><b>Offline mode</b><div class="small" id="net-state">Local network</div></div><i class="dot"></i>
+    </div>
+  </nav>
+  <div class="content">
+    <header class="topbar">
+      <span class="page-icon" id="page-icon"></span>
+      <div class="page-title"><h1 id="page-title">ABIS</h1><div class="page-sub" id="page-sub"></div></div>
+      <span class="spacer"></span>
+      <span class="pill" id="clock" title="This computer's local time"></span>
+      <span class="pill" id="engine-pill" title="AI engine state, checked every 30 s"><i class="dot"></i><span>AI engine</span></span>
+      <span class="user"><span data-icon="users"></span><span id="who"></span>
+        <button id="logout" class="ghost" title="Sign out"><span data-icon="logout"></span></button></span>
+    </header>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

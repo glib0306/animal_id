@@ -1,0 +1,31 @@
+<h2>5. Results</h2>
+
+<h3>5.1 Detection and acceptance</h3>
+<p>Of the {{int:photos_downloaded}} photos, {{int:photos_used}} contained exactly one detected animal (38 cattle, 7 goats, 7 buffalo, 7 chickens, 3 camels, 2 donkeys, 1 duck). Most of the rest showed herds or flocks (102 photos), 13 had no detected animal and one failed the quality gate. The COCO detector found animals of species missing from COCO but named them inconsistently: goats as sheep, horses or cows, camels as horses or a dog. Because ABIS searches within the species chosen by the operator, these labels do not affect matching. The AI step took {{f2:time_s.mean}} s per photo on average (median {{f2:time_s.p50}} s, 95th percentile {{f2:time_s.p95}} s, including model loading on the first call, on a CPU partly shared with other work).</p>
+
+<h3>5.2 Score distributions and error rates</h3>
+<p>The accepted photos gave {{int:impostor_same_species.n}} same-species impostor pairs (703 of them cattle) and {{int:genuine_all.n}} perturbation-genuine pairs. Impostor similarity had a mean of {{f3:impostor_same_species.mean}}, a 95th percentile of {{f3:impostor_same_species.p95}} and a maximum of {{f3:impostor_same_species.max}}, below the review threshold of 0.82 (Fig. 1). Cross-species pairs scored lower (mean {{f3:impostor_cross_species.mean}}). Genuine similarity had a mean of {{f3:genuine_all.mean}} and a 5th percentile of {{f3:genuine_all.p05}}. Crops and lighting changes left the embedding nearly unchanged (means {{f3:genuine.crop.mean}} and {{f3:genuine.light.mean}}), while blur ({{f3:genuine.blur.mean}}) and the combined edit ({{f3:genuine.combined.mean}}) cost most. In 35 of 195 edited copies (17.9%) the detector no longer found exactly one animal, mostly after blur or the combined edit.</p>
+
+<figure>
+<img src="img/scores.svg" alt="" style="border:0;width:92%">
+<figcaption>Fig. 1. Similarity of different animals of the same species and of edited copies of the same photo, as a share of each set. Dashed lines: review (0.82) and accept (0.92) thresholds.</figcaption>
+</figure>
+
+<p>At the accept threshold of 0.92, FAR was {{pct:far_at_accept}} and FRR {{pct:frr_at_accept}}; at the review threshold of 0.82, FAR was {{pct:far_at_review}} and FRR {{pct:frr_at_review}} (Fig. 2). With no false acceptance in {{int:impostor_same_species.n}} trials, the 95% upper bound on FAR is about 0.39% (rule of three). The equal error rate was {{pct:eer.frr}} at a threshold of {{f2:eer.t}}.</p>
+
+<figure>
+<img src="img/farfrr.svg" alt="" style="border:0;width:92%">
+<figcaption>Fig. 2. FAR (same-species impostors) and FRR (edited copies) against the decision threshold; the circle marks the equal error rate.</figcaption>
+</figure>
+
+<h3>5.3 Open-set decisions</h3>
+<p>With 45 animals in the gallery and 20 held out, the ABIS rule made no wrong confirmation (Table 1). Known-animal queries were confirmed in 60.9% of cases, sent to review in 32.7% and called unknown in 6.4%, and the right animal ranked first in all of them. All {{int:open_set_unseen.n}} queries of held-out animals were called unknown.</p>
+<table>
+<caption>Table 1. Open-set simulation with default thresholds (T<sub>a</sub> = 0.92, T<sub>r</sub> = 0.82, m = 0.03)</caption>
+<tr><th>Query</th><th class="n">n</th><th class="n">Confirmed right</th><th class="n">Confirmed wrong</th><th class="n">Uncertain</th><th class="n">Unknown</th></tr>
+<tr><td>Edited copy, gallery animal</td><td class="n">{{int:open_set_known.n}}</td><td class="n">{{int:open_set_known.confirmed_right}}</td><td class="n">{{int:open_set_known.confirmed_wrong}}</td><td class="n">{{int:open_set_known.uncertain}}</td><td class="n">{{int:open_set_known.unknown}}</td></tr>
+<tr><td>Animal not in gallery</td><td class="n">{{int:open_set_unseen.n}}</td><td class="n">n/a</td><td class="n">{{int:open_set_unseen.confirmed_wrong}}</td><td class="n">{{int:open_set_unseen.uncertain}}</td><td class="n">{{int:open_set_unseen.unknown}}</td></tr>
+</table>
+
+<h3>5.4 End-to-end check</h3>
+<p>Enrolling the same Commons photos through the ABIS interface accepted 47 of 124 (one per sample animal); the 77 refusals were 70 multi-animal photos and 7 with no animal. An edited copy of one enrolled cow, submitted through the desktop client, was confirmed as the right animal at 0.976, with the next candidate at 0.734.</p>
