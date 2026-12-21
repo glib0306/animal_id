@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const Database = require(path.join(ROOT, 'server', 'node_modules', 'better-sqlite3'));
+const Database = require(path.join(ROOT, 'node_modules', 'better-sqlite3'));
 const [sqlFile, outFile] = process.argv.slice(2);
 if (!sqlFile || !outFile) {
   console.error('Usage: node database/build-db.js <script.sql> <new-database.sqlite>');

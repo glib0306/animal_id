@@ -11,7 +11,7 @@ const { execFileSync } = require('child_process');
 
 const here = __dirname;
 const pkg = require('./package.json');
-const electronDist = path.join(here, 'node_modules', 'electron', 'dist');
+const electronDist = path.join(here, '..', 'node_modules', 'electron', 'dist');
 const out = path.join(here, 'dist', 'ABIS-win32-x64');
 
 function copyDir(src, dst) {
@@ -25,7 +25,7 @@ function copyDir(src, dst) {
 }
 
 if (!fs.existsSync(path.join(electronDist, 'electron.exe'))) {
-  console.error('Electron is not installed. Run npm install in the desktop folder first.');
+  console.error('Electron is not installed. Run npm install in the ABIS folder first.');
   process.exit(1);
 }
 fs.rmSync ? fs.rmSync(out, { recursive: true, force: true }) : fs.rmdirSync(out, { recursive: true });
@@ -43,7 +43,7 @@ fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({
 }, null, 2) + '\n');
 
 // Icon, name and version in the exe's Windows properties.
-const rcedit = path.join(here, 'node_modules', 'rcedit', 'bin', process.arch === 'x64' ? 'rcedit-x64.exe' : 'rcedit.exe');
+const rcedit = path.join(here, '..', 'node_modules', 'rcedit', 'bin', process.arch === 'x64' ? 'rcedit-x64.exe' : 'rcedit.exe');
 execFileSync(rcedit, [path.join(out, 'ABIS.exe'),
   '--set-icon', path.join(here, 'abis.ico'),
   '--set-version-string', 'ProductName', 'ABIS',

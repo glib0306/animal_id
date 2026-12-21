@@ -9,18 +9,6 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "test": "mocha --timeout 20000 test/"
-  },
-  "devDependencies": {
-    "mocha": "9.2.2",
-    "supertest": "6.1.6"
-  },
-  "dependencies": {
-    "bcryptjs": "2.4.3",
-    "better-sqlite3": "7.6.2",
-    "express": "4.22.3",
-    "form-data": "4.0.4",
-    "multer": "2.5.0",
-    "ws": "7.5.10"
+    "test": "node ../node_modules/mocha/bin/mocha --timeout 20000 test/"
   }
 }

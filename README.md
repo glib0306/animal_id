@@ -20,15 +20,15 @@ done, what is a baseline, and what is not started.
 ## First-time setup (needs internet once)
 
 ```bat
-cd server && npm ci && cd ..
+npm ci                                                        :: in the ABIS folder: one shared node_modules for server, desktop and database
 python -m pip install -r ai_engine\requirements.txt -f https://download.pytorch.org/whl/torch_stable.html
 python -I ai_engine\tools\fetch_models.py
 ```
 
-On Windows with npm 6, if `npm ci` fails with `ENOENT ... rename ... .DELETE`, run it in a folder outside the
-project (or with VS Code closed) and move `node_modules` in. Antivirus or editor file watchers cause it.
+On Windows with npm 6, if `npm ci` fails with `ENOENT ... rename ... .DELETE`, copy the root `package.json` and `package-lock.json` to a folder outside the
+project, run it there (or run it with VS Code closed) and move `node_modules` into the ABIS folder. Antivirus or editor file watchers cause it.
 
-For offline machines, copy the whole folder including `server/node_modules` and `models/` on removable media.
+For offline machines, copy the whole folder including `node_modules` (in the ABIS folder) and `models/` on removable media.
 Python wheels can be prepared with `pip download -r ai_engine/requirements.txt -d wheels` and installed with
 `pip install --no-index -f wheels -r ai_engine/requirements.txt`.
 
@@ -40,7 +40,7 @@ If ABIS is already running (for example from `start-abis.bat`), it just opens th
 shows the temporary `admin` password in a message box. Console output goes to `data\logs\*-console.log`.
 ABIS.exe looks for the ABIS folder above itself; if you move the `ABIS-win32-x64` folder elsewhere, put a file
 `abis-root.txt` next to ABIS.exe containing the ABIS folder path. Node.js 12 and Python 3.7 (with the AI packages)
-must still be installed. Rebuild the exe with `cd desktop && npm install && npm run dist`.
+must still be installed. Rebuild the exe with `npm run dist` in the ABIS folder.
 
 Without the exe:
 
@@ -48,7 +48,7 @@ Without the exe:
 start-abis.bat
 ```
 
-Then open http://127.0.0.1:8420, or run the desktop shell (`cd desktop && npm start`).
+Then open http://127.0.0.1:8420, or run the desktop shell (`npm run desktop` in the ABIS folder).
 On first start the server window prints a temporary `admin` password. You must change it at first sign-in.
 
 Both services listen on localhost only. To serve Android or other PCs on a closed farm LAN, set
@@ -98,7 +98,7 @@ ABIS about station photos. See [integrations/iims/README.md](integrations/iims/R
 ## Tests
 
 ```bat
-cd server && npm test                                          :: API, decision logic, ERP integration (stub AI engine)
+npm test                                                      :: API, decision logic, ERP integration (stub AI engine)
 cd ai_engine && python -I -m unittest discover -s tests -t .   :: image quality checks
 cd android && gradlew --offline testDebugUnitTest                 :: Android sync engine (JDK 11 or 8u40+)
 ```

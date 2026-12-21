@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const Database = require(path.join(ROOT, 'server', 'node_modules', 'better-sqlite3'));
+const Database = require(path.join(ROOT, 'node_modules', 'better-sqlite3'));
 const target = process.argv[2] || path.join(ROOT, 'data', 'abis.sqlite');
 const sqlFile = process.argv[3] || path.join(__dirname, 'animal.sql');
 if (!fs.existsSync(target)) { console.error('No database at ' + target); process.exit(1); }

@@ -5,11 +5,7 @@
   "description": "ABIS desktop shell (Electron window around the local server UI)",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
+    "start": "node ../node_modules/electron/cli.js .",
     "dist": "node build-exe.js"
-  },
-  "devDependencies": {
-    "electron": "22.3.27",
-    "rcedit": "3.1.0"
   }
 }
